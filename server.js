@@ -3217,6 +3217,37 @@ app.patch('/api/user/listings/:id/booked', listingWriteLimiter, requireUser, req
   }
 });
 
+// ── Agent: verify / unverify ANY listing straight from the property view ──
+// Same effect as the admin panel's PATCH /api/properties/:id/verified (flips Property.verified,
+// which removes the "Yet to verify" tag and notifies the owner on false → true), but open to
+// AGENT accounts only (requireAgent). The WhatsApp message to the owner is built and opened on
+// the client (wa.me link), so nothing extra is needed here.
+app.patch('/api/user/listings/:id/verified', listingWriteLimiter, requireUser, requireAgent, async (req, res) => {
+  try {
+    const { verified } = req.body || {};
+    if (typeof verified !== 'boolean') {
+      return res.status(400).json({ message: 'verified must be a boolean' });
+    }
+    const before = await findListingById(req.params.id, { lean: true });
+    if (!before.doc) return res.status(404).json({ message: 'Listing not found' });
+    const prop = await updateListingById(req.params.id, { verified }, { new: true });
+    if (!prop) return res.status(404).json({ message: 'Listing not found' });
+
+    if (verified === true && !before.doc.verified && prop.userId) {
+      await notifyUser(prop.userId, {
+        type: 'property_verified',
+        title: 'Listing verified',
+        message: `Your ${prop.basic.status} listing "${prop.owner.propertyName}" in ${prop.location.area} is now verified \u2014 the Unverified tag has been removed from it.`,
+        meta: { propertyId: prop.propertyId, mongoId: String(prop._id) },
+      });
+    }
+    res.json({ message: 'Verified status updated', verified: !!prop.verified });
+  } catch (err) {
+    console.error('PATCH /api/user/listings/:id/verified error:', err);
+    res.status(500).json({ message: 'Error updating verified status' });
+  }
+});
+
 // Deleting listings is disabled for every user account (owner, broker, agent, builder).
 // Only the admin panel (admin.js) can remove a listing.
 app.delete('/api/user/listings/:id', requireUser, (req, res) => {

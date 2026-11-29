@@ -3686,6 +3686,10 @@ main.tab-explore .empty-state{display:none !important}
 .view-hdr-act svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
 .view-hdr-act:hover{border-color:var(--brand);color:var(--brand)}
 .view-hdr-act.booked-active{border-color:#e04444;background:#fdecec;color:#e04444}
+.view-hdr-act.verified-active{border-color:#1a9d55;background:#e8faef;color:#1a9d55}
+.view-hdr-act.view-hdr-wa{border-color:#bfe8cf;color:#1ebe5a}
+.view-hdr-act.view-hdr-wa:hover{background:#e8faef;border-color:#25D366;color:#1ebe5a}
+.view-hdr-act.view-hdr-wa svg{fill:currentColor;stroke:none}
 @media (max-width:640px){.view-hdr-act{padding:0;width:34px;height:34px;justify-content:center}.view-hdr-act span{display:none}.view-hdr-act svg{width:16px;height:16px}}
 #scheduleModal{z-index:360}
 #paymentModal{z-index:361}
@@ -7936,6 +7940,8 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       <button type="button" id="viewShareHeaderBtn" class="view-share-hdr" aria-label="Share" title="Share" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>
       <button type="button" id="viewCloneBtn" class="view-hdr-act" title="Clone - start a new listing pre-filled with these details" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Clone</span></button>
       <button type="button" id="viewEditBtn" class="view-hdr-act" title="Edit this listing" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Edit</span></button>
+      <button type="button" id="viewVerifyBtn" class="view-hdr-act" title="Verify this listing" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Verify</span></button>
+      <button type="button" id="viewOwnerWaBtn" class="view-hdr-act view-hdr-wa" title="Message owner on WhatsApp" style="display:none"><span id="viewOwnerWaIcon" style="display:inline-flex"></span><span>Owner</span></button>
       <button type="button" id="viewBookedBtn" class="view-hdr-act" title="Mark as booked" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Booked</span></button>
       <button type="button" id="clearFormBtn" onclick="confirmClearAddModalDraft()" style="background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:16px;padding:0 12px;height:32px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">Clear form</button>
       <button class="modal-close" style="position:static;background:var(--brand);border:none;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:background .15s,transform .15s" onmouseover="this.style.background='var(--brand-hover)';this.style.transform='scale(1.06)'" onmouseout="this.style.background='var(--brand)';this.style.transform='scale(1)'" onclick="closeAddModal()" aria-label="Close">
@@ -15866,6 +15872,22 @@ function openDetailReal(id) {
     _bb.classList.toggle('booked-active', _isB);
     _bb.onclick = () => markBookedFromView(p.id, p.propertyId, _isB);
   }
+  { // Agents: verify / unverify the listing, and WhatsApp the owner a "your property" message
+    const _vb = document.getElementById('viewVerifyBtn');
+    const _wb = document.getElementById('viewOwnerWaBtn');
+    const _ag = isAgentUser();
+    _vb.style.display = _ag ? 'inline-flex' : 'none';
+    _wb.style.display = (_ag && !isBookedProp(p)) ? 'inline-flex' : 'none';
+    if (_ag) {
+      const _isV = !!p.verified;
+      _vb.title = _isV ? 'Verified \u2014 tap to unverify' : 'Verify this listing';
+      _vb.querySelector('span').textContent = _isV ? 'Verified' : 'Verify';
+      _vb.classList.toggle('verified-active', _isV);
+      _vb.onclick = () => verifyFromView(p.id, p.propertyId, _isV);
+      document.getElementById('viewOwnerWaIcon').innerHTML = _ICON_WA;
+      _wb.onclick = () => messageOwnerWhatsApp(p.id);
+    }
+  }
   const _footerHasContent = ['viewActionsRow', 'viewActionsRow2', 'viewUnlockRow', 'viewOwnerMainRow', 'viewOwnerAltRow', 'viewOwnerCareRow', 'viewNavigateRow']
     .some(id => document.getElementById(id).style.display !== 'none');
   footerEl.style.display = _footerHasContent ? 'block' : 'none';
@@ -16331,14 +16353,80 @@ function manageListingFromView(id, propertyLabel, kind) {
     if (kind === 'edit') editMyListing(id, propertyLabel || ''); else cloneMyListing(id, propertyLabel || '');
   });
 }
+/* Agents: verify / unverify a listing directly from the property view. */
+async function verifyFromView(id, propertyLabel, isVerified) {
+  if (!isAgentUser()) return;
+  const label = propertyLabel || 'this listing';
+  const ok = await showConfirmDialog(isVerified
+    ? { title: 'Remove verification?', message: `${label} will show the "Yet to verify" tag again.`, okText: 'Unverify', cancelText: 'Cancel', variant: 'danger' }
+    : { title: 'Verify this listing?', message: `Mark ${label} as verified? The "Yet to verify" tag will be removed and the owner will be notified.`, okText: 'Verify', cancelText: 'Cancel', variant: 'info' });
+  if (!ok) return;
+  const btn = document.getElementById('viewVerifyBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`/api/user/listings/${id}/verified`, {
+      method: 'PATCH',
+      headers: userAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ verified: !isVerified })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { showToast(data.message || 'Could not update verified status.', 'warning'); return; }
+    const nowVerified = typeof data.verified === 'boolean' ? data.verified : !isVerified;
+    const p = PROPERTIES.find(x => x.id === id) || BOOKED_PROPERTIES.find(x => x.id === id);
+    if (p) p.verified = nowVerified;
+    const mine = (typeof MY_LISTINGS_CACHE !== 'undefined') && MY_LISTINGS_CACHE.find(x => x.id === id);
+    if (mine) mine.verified = nowVerified;
+    if (btn) {
+      btn.querySelector('span').textContent = nowVerified ? 'Verified' : 'Verify';
+      btn.title = nowVerified ? 'Verified \u2014 tap to unverify' : 'Verify this listing';
+      btn.classList.toggle('verified-active', nowVerified);
+      btn.onclick = () => verifyFromView(id, propertyLabel, nowVerified);
+    }
+    showToast(nowVerified ? `${label} verified. Tap the WhatsApp icon to tell the owner.` : `${label} is unverified again`, 'success');
+    try { renderCards(); } catch (_) {}
+    if (document.getElementById('profileModal').classList.contains('open')) renderMyListings();
+  } catch (err) {
+    showToast('Could not connect to server.', 'warning');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+/* Agents: open WhatsApp to the owner with the "your property" message prefilled. */
+function ownerWhatsAppDigits(p) {
+  const o = p.owner || {};
+  const cands = [o.phone, o.altPhone, o.agentPhone];
+  for (const c of cands) {
+    const d = String(c || '').replace(/\D/g, '').slice(-10);
+    if (d.length === 10 && d !== '9035205230') return '91' + d; // skip the in-house coordinator number
+  }
+  return '';
+}
+function buildOwnerPropertyMessage(p) {
+  const o = p.owner || {};
+  const name = String(o.name || '').trim();
+  const what = [pTypeLabel(p), p.location && p.location.area].filter(Boolean).join(', ');
+  const link = `${window.location.origin}/property/${p.id}`;
+  const status = p.verified
+    ? 'has been verified by our team and is now live on HomeLoop.'
+    : 'has been listed on HomeLoop and is yet to be verified by our team.';
+  return `Hi${name ? ' ' + name : ''},\n\nYour property ${p.propertyId || ''}${what ? ' (' + what + ')' : ''} ${status}\n\nView it here: ${link}\n\nThank you,\nHomeLoop`;
+}
+function messageOwnerWhatsApp(id) {
+  if (!isAgentUser()) return;
+  const p = PROPERTIES.find(x => x.id === id) || BOOKED_PROPERTIES.find(x => x.id === id);
+  if (!p) return;
+  const phone = ownerWhatsAppDigits(p);
+  if (!phone) { showToast('No owner phone number found on this listing.', 'warning'); return; }
+  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(buildOwnerPropertyMessage(p)), '_blank', 'noopener');
+}
 /* Agents: mark a listing booked (or available again) directly from the property view. */
 async function markBookedFromView(id, propertyLabel, isBooked) {
   if (!isAgentUser()) return;
   const label = propertyLabel || 'this listing';
-  const msg = isBooked
-    ? `Mark ${label} as available again? It will show on the website again.`
-    : `Mark ${label} as booked? It will be removed from the website.`;
-  if (!confirm(msg)) return;
+  const ok = await showConfirmDialog(isBooked
+    ? { title: 'Mark as available?', message: `${label} will show on the website again.`, okText: 'Mark available', cancelText: 'Cancel', variant: 'info' }
+    : { title: 'Mark as booked?', message: `${label} will be removed from the website.`, okText: 'Mark booked', cancelText: 'Cancel', variant: 'danger' });
+  if (!ok) return;
   const btn = document.getElementById('viewBookedBtn');
   if (btn) btn.disabled = true;
   try {
