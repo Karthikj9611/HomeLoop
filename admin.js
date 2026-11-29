@@ -28,6 +28,7 @@ module.exports = function registerAdminRoutes(app, deps) {
     PropertyView, PropertyViewer,
     UserSession, // force-logout action on the Customers grid (single-device login unlock)
     getVideoBucket, VIDEO_EXT_BY_TYPE, looksLikeVideo, uploadVideo,
+    cloudinaryEnabled, cloudinaryUpload, // optional Cloudinary storage (undefined-safe: falls back to GridFS)
   } = deps;
 
   // Empties a dedup collection completely (every document gone) without
@@ -542,6 +543,12 @@ module.exports = function registerAdminRoutes(app, deps) {
       if (!file) return res.status(400).json({ message: 'No video uploaded' });
       const ext = VIDEO_EXT_BY_TYPE[file.mimetype];
       if (!looksLikeVideo(file.buffer, ext)) return res.status(400).json({ message: 'That file does not look like a valid video' });
+      if (typeof cloudinaryEnabled === 'function' && cloudinaryEnabled()) {
+        try {
+          const r = await cloudinaryUpload(file.buffer, { resourceType: 'video', folder: 'HomeLoop/videos', contentType: file.mimetype });
+          return res.status(201).json({ message: 'Video uploaded successfully', url: r.secure_url });
+        } catch (cErr) { console.error('Cloudinary video upload failed, falling back to GridFS:', cErr.message); }
+      }
       const stream = getVideoBucket().openUploadStream(`${Date.now()}.${ext}`, {
         contentType: file.mimetype,
         metadata: { uploadedByAdmin: req.adminEmail || true, uploadedAt: new Date() },

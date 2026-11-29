@@ -3741,9 +3741,45 @@ app.get('/uploads/:id', async (req, res) => {
   }
 });
 
+// ── CLOUDINARY (optional) ──
+// Set CLOUDINARY_URL (cloudinary://<api_key>:<api_secret>@<cloud_name>, copied from the Cloudinary dashboard) — or
+// CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET — in the environment to send NEW listing
+// images and videos to Cloudinary (the saved value is the https URL, which media.images / media.video already accept).
+// With the variables unset — or if a Cloudinary call fails — the existing MongoDB (/uploads/<id>) and GridFS
+// (/videos/<id>.<ext>) paths run exactly as before, and everything already uploaded keeps being served from them.
+// Uses Cloudinary's signed REST upload (Node 18+ fetch/FormData) — no extra npm package needed.
+function cloudinaryConfig() {
+  let cloud = process.env.CLOUDINARY_CLOUD_NAME, key = process.env.CLOUDINARY_API_KEY, secret = process.env.CLOUDINARY_API_SECRET;
+  if ((!cloud || !key || !secret) && process.env.CLOUDINARY_URL) {
+    const m = /^cloudinary:\/\/([^:\s]+):([^@\s]+)@([^/?\s]+)/.exec(process.env.CLOUDINARY_URL.trim());
+    if (m) { key = key || m[1]; secret = secret || m[2]; cloud = cloud || m[3]; }
+  }
+  return (cloud && key && secret) ? { cloud, key, secret } : null;
+}
+function cloudinaryEnabled() {
+  return !!cloudinaryConfig()
+    && typeof fetch === 'function' && typeof FormData === 'function' && typeof Blob === 'function';
+}
+async function cloudinaryUpload(buffer, { resourceType = 'image', folder = 'HomeLoop', contentType = 'application/octet-stream' } = {}) {
+  const { cloud, key, secret } = cloudinaryConfig();
+  const timestamp = Math.floor(Date.now() / 1000);
+  const toSign = `folder=${folder}&timestamp=${timestamp}`; // params sorted alphabetically, then the secret appended
+  const signature = crypto.createHash('sha1').update(toSign + secret).digest('hex');
+  const form = new FormData();
+  form.append('file', new Blob([buffer], { type: contentType }), resourceType === 'video' ? 'video' : 'image');
+  form.append('folder', folder);
+  form.append('timestamp', String(timestamp));
+  form.append('api_key', key);
+  form.append('signature', signature);
+  const resp = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/${resourceType}/upload`, { method: 'POST', body: form });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || !data.secure_url) throw new Error('Cloudinary upload failed: ' + ((data.error && data.error.message) || resp.status));
+  return data; // .secure_url is the https link to store
+}
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024 }, // 8MB per file, no cap on file count
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB per file (Cloudinary Free plan image limit), no cap on file count
   fileFilter: (req, file, cb) => {
     const ok = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif'].includes(file.mimetype);
     cb(ok ? null : new Error('Only image files are allowed'), ok);
@@ -3769,6 +3805,13 @@ app.post('/api/upload-images', uploadLimiter, attachUserIfPresent, upload.array(
         .webp({ quality: 80 })
         .toBuffer();
 
+      if (cloudinaryEnabled()) {
+        try {
+          const r = await cloudinaryUpload(webpBuffer, { resourceType: 'image', folder: 'HomeLoop/images', contentType: 'image/webp' });
+          urls.push(r.secure_url);
+          continue;
+        } catch (cErr) { console.error('Cloudinary image upload failed, falling back to MongoDB:', cErr.message); }
+      }
       const doc = await ImageAsset.create({ data: webpBuffer, contentType: 'image/webp' });
       urls.push(`/uploads/${doc._id}`);
     }
@@ -3790,7 +3833,7 @@ app.post('/api/upload-images', uploadLimiter, attachUserIfPresent, upload.array(
 // (e.g. /videos/64f...a1.mp4) is what gets saved in media.video, exactly like a pasted link.
 // ────────────────────────────────────────────────────────────────────────────
 const VIDEO_CHUNK_BYTES = 1024 * 1024; // max bytes per open-ended range response (browser asks for the next chunk itself)
-const VIDEO_MAX_BYTES = 50 * 1024 * 1024; // 50 MB per video — raise here (and in index.html) if needed
+const VIDEO_MAX_BYTES = 100 * 1024 * 1024; // 100 MB per video (Cloudinary Free plan video limit) — keep in sync with index.html / admin.html
 const VIDEO_EXT_BY_TYPE = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/ogg': 'ogg' };
 const VIDEO_TYPE_BY_EXT = { mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', ogg: 'video/ogg' };
 
@@ -3833,6 +3876,13 @@ app.post('/api/upload-video', videoUploadLimiter, requireUser, requireOwner, upl
     if (!file) return res.status(400).json({ message: 'No video uploaded' });
     const ext = VIDEO_EXT_BY_TYPE[file.mimetype];
     if (!looksLikeVideo(file.buffer, ext)) return res.status(400).json({ message: 'That file does not look like a valid video' });
+
+    if (cloudinaryEnabled()) {
+      try {
+        const r = await cloudinaryUpload(file.buffer, { resourceType: 'video', folder: 'HomeLoop/videos', contentType: file.mimetype });
+        return res.status(201).json({ message: 'Video uploaded successfully', url: r.secure_url });
+      } catch (cErr) { console.error('Cloudinary video upload failed, falling back to GridFS:', cErr.message); }
+    }
 
     const stream = getVideoBucket().openUploadStream(`${Date.now()}.${ext}`, {
       contentType: file.mimetype,
@@ -3903,7 +3953,7 @@ app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError || (err && /Only (image|video) files/.test(err.message || ''))) {
     if (err.code === 'LIMIT_FILE_SIZE') {
       const isVideo = /\/api\/(admin\/)?upload-video/.test(req.originalUrl || '');
-      return res.status(413).json({ message: isVideo ? `Video is too large. Maximum size is ${Math.round(VIDEO_MAX_BYTES / 1048576)} MB.` : 'Image is too large. Maximum size is 8 MB.' });
+      return res.status(413).json({ message: isVideo ? `Video is too large. Maximum size is ${Math.round(VIDEO_MAX_BYTES / 1048576)} MB.` : 'Image is too large. Maximum size is 10 MB.' });
     }
     return res.status(400).json({ message: err.message });
   }
@@ -4509,6 +4559,7 @@ app.get('/api/stats', async (req, res) => {
   PropertyView, PropertyViewer, // view-dedup collections — Properties tab's view resets drop these (see admin.js)
   UserSession, // Customers grid "Force logout" action (single-device login unlock)
   getVideoBucket, VIDEO_EXT_BY_TYPE, looksLikeVideo, uploadVideo, // admin listing form's video upload (POST /api/admin/upload-video)
+  cloudinaryEnabled, cloudinaryUpload, // optional Cloudinary storage for new listing videos
 }));
 
 // 404 for any API route that didn't match above.

@@ -19638,7 +19638,7 @@ function onMaintenanceChange() {
   if (water) water.value = v;
 }
 function onUtilityManualChange() { _utilManual = true; }
-const LISTING_IMAGE_MAX_MB = 8; // keep in sync with the image upload limit in server.js
+const LISTING_IMAGE_MAX_MB = 10; // keep in sync with the image upload limit in server.js
 /* "i" icon beside the Video / Image labels: opens the shared popup with the accepted formats and size limits. */
 function toggleMediaInfo(ev, kind) {
   if (ev) { ev.preventDefault(); ev.stopPropagation(); }
@@ -20543,23 +20543,38 @@ function lmAccToggle(h) {
 })();
 
 /* VIDEO TOUR (paste a link OR upload a file) — admin uploads via POST /api/admin/upload-video */
-const LISTING_VIDEO_MAX_MB = 50; // keep in sync with VIDEO_MAX_BYTES in server.js
+const LISTING_VIDEO_MAX_MB = 100; // keep in sync with VIDEO_MAX_BYTES in server.js
 const LISTING_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/ogg'];
 const OWN_VIDEO_PATH_RE = /^\/videos\/[a-f0-9]{24}\.(mp4|webm|mov|ogg)$/i;
 let _videoUploading = false;
 
+const CLOUDINARY_VIDEO_RE = /^https:\/\/res\.cloudinary\.com\/[^\/]+\/video\/upload\//i;
 function updateVideoUploadUI() {
   const input = document.getElementById('f-videoUrl');
+  // A pasted link must be a single URL (no several links separated by space/comma/newline).
+  if (input && /[\s,;]/.test(input.value.trim())) {
+    input.value = input.value.trim().split(/[\s,;]+/)[0];
+    if (typeof showToast === 'function') showToast('Only one video link is allowed.', 'warning');
+  }
   const status = document.getElementById('f-videoStatus');
   const removeBtn = document.getElementById('f-videoRemoveBtn');
   const uploadBtn = document.getElementById('f-videoUploadBtn');
   if (!input || !status) return;
   if (_videoUploading) return; // progress text is being shown
-  const isUploaded = OWN_VIDEO_PATH_RE.test(input.value.trim());
-  status.textContent = isUploaded ? '✅ Video uploaded' : '';
+  const val = input.value.trim();
+  const isUploaded = OWN_VIDEO_PATH_RE.test(val) || CLOUDINARY_VIDEO_RE.test(val);
+  const hasVideo = !!val;
+  const recordBtn = document.getElementById('f-videoRecordBtn');
+  status.textContent = isUploaded ? '✅ Video uploaded (only one video is allowed — remove it to add a different one)'
+    : (hasVideo ? 'Only one video is allowed per listing.' : '');
   status.style.color = isUploaded ? 'var(--green, #16a34a)' : 'var(--text-3)';
-  if (removeBtn) removeBtn.style.display = isUploaded ? '' : 'none';
-  if (uploadBtn) uploadBtn.textContent = isUploaded ? '🎥 Replace' : '🎥 Upload';
+  if (removeBtn) removeBtn.style.display = hasVideo ? '' : 'none';
+  // An uploaded video: hide the link box and the Upload / Record buttons — only "Remove video" stays.
+  // Removing it brings them all back. (A pasted link keeps the box visible so it can still be edited.)
+  input.style.display = isUploaded ? 'none' : '';
+  // One video per listing: lock Upload / Record while a video (file or link) is present.
+  if (uploadBtn) { uploadBtn.textContent = '🎥 Upload'; uploadBtn.disabled = hasVideo; uploadBtn.style.opacity = hasVideo ? '.5' : ''; uploadBtn.style.display = isUploaded ? 'none' : ''; }
+  if (recordBtn) { recordBtn.disabled = hasVideo; recordBtn.style.opacity = hasVideo ? '.5' : ''; recordBtn.style.display = isUploaded ? 'none' : ''; }
   renderVideoPreview();
 }
 
@@ -20646,12 +20661,9 @@ function uploadListingVideo(fileInput) {
   xhr.send(form);
   };
 
-  // Burn the same "homeloop.in" watermark into the video (as photos get) before it leaves the device.
-  const wmStatus = (p) => { if (status) status.textContent = 'Adding watermark… ' + Math.round(p * 100) + '% (keep this tab open)'; };
-  wmStatus(0);
-  watermarkVideoFile(file, wmStatus)
-    .catch(err => { console.warn('Video watermark failed, uploading original:', err); showToast('Could not add the watermark on this device — uploading the original video.', 'warning'); return file; })
-    .then(f => { if (status) status.textContent = 'Uploading… 0%'; sendVideo(f); });
+  // Videos are uploaded as-is (no watermark burned in). watermarkVideoFile() below is kept but no longer called.
+  if (status) status.textContent = 'Uploading… 0%';
+  sendVideo(file);
 }
 
 
