@@ -3712,6 +3712,20 @@ main.tab-explore .empty-state{display:none !important}
 .add-modal-title{font-size:17px;font-weight:700}
 .form-group{margin-bottom:14px}
 .form-label{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px;display:block}
+.media-info-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;margin:-2px 0 0 6px;vertical-align:middle;border:none;background:transparent;color:var(--brand);cursor:pointer;border-radius:50%;transition:background .15s,transform .15s}
+.media-info-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.media-info-btn:hover,.media-info-btn[aria-expanded="true"]{background:rgba(240,80,110,.12);transform:scale(1.08)}
+.add-modal.view-mode #videoChooseHint,.add-modal.view-mode #videoOrDivider{display:none}
+.video-choose-hint{font-size:12px;color:var(--text-3);margin:0 0 10px;line-height:1.45}
+.video-choose-hint b{color:var(--text-2);font-weight:700}
+.video-or-divider{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--text-3);font-size:11px;font-weight:800;letter-spacing:.12em}
+.video-or-divider::before,.video-or-divider::after{content:"";flex:1;height:1px;background:var(--border-2)}
+.video-or-divider span{padding:3px 11px;border:1.5px solid var(--border-2);border-radius:999px;background:#fff}
+.confirm-msg .mi-rows{text-align:left;margin:4px 0 0;padding:0;list-style:none;border-top:1px solid var(--border-2)}
+.confirm-msg .mi-rows li{display:flex;gap:12px;padding:9px 2px;border-bottom:1px solid var(--border-2);font-size:.84rem;line-height:1.45}
+.confirm-msg .mi-rows li:last-child{border-bottom:none}
+.confirm-msg .mi-rows b{flex:0 0 72px;color:var(--text);font-weight:700}
+.confirm-msg .mi-rows span{flex:1;color:var(--text-2)}
 .form-input{
   width:100%;border:1.5px solid var(--border-2);border-radius:9px;
   padding:7px 12px;font-size:16px;color:var(--brand);background:var(--bg);
@@ -6354,7 +6368,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     </div>
     <div class="nav-tab" data-tab="Sell" role="tab" onclick="switchTab(this)" tabindex="0"><!-- SELL_ENABLED -->
       <span class="nav-tab-icon">🏷️</span>
-      Sell
+      Others
     </div>
     <div class="nav-tab nav-tab-wide" data-tab="Maintenance" role="tab" onclick="switchTab(this)" tabindex="0">
       <span class="nav-tab-icon">🛏️</span>
@@ -7164,7 +7178,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
   <div id="sellSection">
     <div class="section-divider" id="sellDivider" style="display:none">
       <div class="section-divider-inner">
-        <span class="section-divider-label promoted-label"><span class="hdr-ico" aria-hidden="true">🏷️</span>Sell<span class="section-divider-count" id="sellCount"></span></span>
+        <span class="section-divider-label promoted-label"><span class="hdr-ico" aria-hidden="true">🏷️</span>Others<span class="section-divider-count" id="sellCount"></span></span>
       </div>
     </div>
     <div class="prop-grid" id="sellGrid"></div>
@@ -7413,7 +7427,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
         <li><span onclick="document.querySelector('.nav-tab[data-tab=&quot;Rent&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">Rent</span></li>
         <li><span onclick="document.querySelector('.nav-tab[data-tab=&quot;Upcoming&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">Upcoming</span></li>
         <li><span onclick="document.querySelector('.nav-tab[data-tab=&quot;Broker&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">Agents</span></li>
-        <li><span onclick="document.querySelector('.nav-tab[data-tab=&quot;Sell&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">Sell</span></li>
+        <li><span onclick="document.querySelector('.nav-tab[data-tab=&quot;Sell&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">Others</span></li>
         <li><span onclick="document.querySelector('.nav-tab[data-tab=&quot;Maintenance&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">PG &amp; Coliving</span></li>
         <li style="display:none"><span onclick="document.querySelector('.nav-tab[data-tab=&quot;All&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">Review</span></li>
         <li style="display:none"><span onclick="document.querySelector('.nav-tab[data-tab=&quot;Lease&quot;]').click(); window.scrollTo({top:0,behavior:'smooth'})">Lease</span></li>
@@ -7649,7 +7663,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
   </div>
   <div class="bottom-tab" data-tab="Sell" onclick="switchTabMobile(this)"><!-- SELL_ENABLED -->
     <span class="bottom-tab-icon">🏷️</span>
-    Sell
+    Others
   </div>
   <div class="bottom-tab bottom-tab-wide" data-tab="Maintenance" onclick="switchTabMobile(this)">
     <span class="bottom-tab-icon">🛏️</span>
@@ -8036,10 +8050,10 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       </div>
       <div class="form-group">
         <label class="form-label">Owner Lives Here?</label>
-        <select class="form-select" id="f-sameAsBuildingAddress"><option value="No">No</option><option selected value="Yes">Yes</option></select>
+        <select class="form-select" id="f-sameAsBuildingAddress"><option selected value="No">No</option><option value="Yes">Yes</option></select>
       </div>
     </div>
-    <!-- Agent Details — own tab, shown only when Listed by = Agent -->
+    <!-- Agent Details — hidden from the form (auto-filled from the agent's account and still saved) -->
     <div id="agentDetailsSection" style="display:none">
     <div class="lm-section">🧑‍💼 Agent Details</div>
     <div class="form-row" style="grid-template-columns:1fr 1fr">
@@ -8207,7 +8221,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     <div id="addPricingSection">
     <div class="lm-section">💰 Pricing</div>
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
-      <div class="form-group"><label class="form-label" id="f-rentLabel">Monthly Rent <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-rent" min="0" max="9999999" oninput="updateSellPricePerSqft()" /></div>
+      <div class="form-group"><label class="form-label" id="f-rentLabel">Monthly Rent <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-rent" min="0" max="9999999" oninput="updateSellPricePerSqft();autoFillDepositFromRent()" /></div>
       <!-- Sell-only, read-only, auto-computed from price ÷ area (same live
            sanity-check nudge 99acres shows sellers while pricing a resale).
            readOnly → excluded from the required-field system automatically. -->
@@ -8215,16 +8229,16 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
         <label class="form-label">Price Per Sqft</label>
         <input class="form-input" type="text" id="f-pricePerSqft" readonly />
       </div>
-      <div class="form-group" id="f-depositWrap"><label class="form-label">Security Deposit <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-deposit" min="0" max="9999999" /></div>
+      <div class="form-group" id="f-depositWrap"><label class="form-label">Security Deposit <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-deposit" min="0" max="9999999" oninput="onDepositManualInput()" /></div>
       <div class="form-group" id="f-maintenanceWrap"><label class="form-label">Maintenance</label><input class="form-input" type="number" id="f-maintenance" oninput="onMaintenanceChange()" /></div>
       <div class="form-group" id="f-escalationWrap"><label class="form-label">Escalation</label><input class="form-input" type="number" step="0.5" id="f-escalation" /></div>
       <div class="form-group" id="f-electricityWrap">
         <label class="form-label">Electricity</label>
-        <select class="form-select" id="f-electricityIncluded"><option>Included</option><option>Separate</option><option>Shared meter</option></select>
+        <select class="form-select" id="f-electricityIncluded" onchange="onUtilityManualChange()"><option>Included</option><option>Separate</option><option>Shared meter</option></select>
       </div>
       <div class="form-group" id="f-waterWrap">
         <label class="form-label">Water</label>
-        <select class="form-select" id="f-waterCharge"><option>Borewell</option><option selected>Included</option><option>Kaveri</option><option>Separate</option><option>Tanker</option></select>
+        <select class="form-select" id="f-waterCharge" onchange="onUtilityManualChange()"><option>Borewell</option><option selected>Included</option><option>Kaveri</option><option>Separate</option><option>Tanker</option></select>
       </div>
 	  <div class="form-group" id="f-negotiableWrap">
         <label class="form-label">Price Negotiable</label>
@@ -8259,7 +8273,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       <div class="lm-section">📅 Availability &amp; Terms</div>
       <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
         <div class="form-group"><label class="form-label">Notice Period</label><select class="form-select" id="f-noticePeriod"><option>15 Days</option><option>1 Month</option><option>2 Months</option><option selected>3 Months</option></select></div>
-        <div class="form-group"><label class="form-label">Contract Term</label><select class="form-select" id="f-leaseDuration"><option>6 Months</option><option>11 Months</option><option selected>12 Months</option><option>24 Months</option><option>36 Months</option><option>48 Months</option><option>48+ Months</option></select></div>
+        <div class="form-group"><label class="form-label">Contract Term</label><select class="form-select" id="f-leaseDuration"><option>6 Months</option><option selected>11 Months</option><option>12 Months</option><option>24 Months</option><option>36 Months</option><option>48 Months</option><option>48+ Months</option></select></div>
       </div>
       <div class="lm-section">⚖️ Tenant Rules</div>
       <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
@@ -8431,8 +8445,28 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     <!-- ===== 8. MEDIA & DESCRIPTION ===== -->
     <div id="mediaSection">
     <div class="lm-section" id="mediaSectionHeader">📸 Media &amp; Description</div>
+    <div class="form-group" id="imgFormGroup">
+      <label class="form-label">Property Images<button type="button" class="media-info-btn" aria-label="Image upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'image')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <div class="img-row" id="imgAddControls">
+        <div class="img-btns">
+          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgFileInput').click()">📁 Upload</button>
+          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgCameraInput').click()">📷 Camera</button>
+        </div>
+        <input type="file" id="f-imgFileInput" accept="image/*" multiple style="display:none" onchange="addImagesFromFiles(this)"/>
+        <input type="file" id="f-imgCameraInput" accept="image/*" capture="environment" style="display:none" onchange="addImagesFromFiles(this)"/>
+      </div>
+      <div class="img-thumb-grid" id="fImgGrid"></div>
+      <div class="img-hint" id="fImgHint">No images added yet.</div>
+      <div class="img-hint" id="fImgOrderHint" style="display:none">Drag a photo to reorder — the first photo is the cover image shown on cards.</div>
+    </div>
+    <div class="video-choose-hint" id="videoChooseHint">Add a video by uploading a file <b>or</b> pasting a link. Choose any one.</div>
+    <div class="form-group" id="driveLinkGroup">
+      <label class="form-label">Video Link</label>
+      <input class="form-input" type="text" inputmode="url" id="f-driveLink" />
+    </div>
+    <div class="video-or-divider" id="videoOrDivider" aria-hidden="true"><span>OR</span></div>
     <div class="form-group" id="videoUrlGroup">
-      <label class="form-label">Video Tour (Upload)</label>
+      <label class="form-label">Video Tour<button type="button" class="media-info-btn" aria-label="Video upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'video')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
       <input class="form-input" type="text" inputmode="url" id="f-videoUrl" oninput="updateVideoUploadUI()" />
       <div class="img-row" id="videoUploadRow" style="margin-top:8px">
         <div class="img-btns">
@@ -8445,24 +8479,6 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       </div>
       <div id="f-videoStatus" style="font-size:12px;color:var(--text-3);margin-top:6px"></div>
       <div id="f-videoPreview" class="f-video-preview" style="display:none"></div>
-    </div>
-    <div class="form-group" id="driveLinkGroup">
-      <label class="form-label">Video Link (Drive / Instagram / YouTube)</label>
-      <input class="form-input" type="text" inputmode="url" id="f-driveLink" />
-    </div>
-    <div class="form-group" id="imgFormGroup">
-      <label class="form-label">Property Images</label>
-      <div class="img-row" id="imgAddControls">
-        <div class="img-btns">
-          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgFileInput').click()">📁 Upload</button>
-          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgCameraInput').click()">📷 Camera</button>
-        </div>
-        <input type="file" id="f-imgFileInput" accept="image/*" multiple style="display:none" onchange="addImagesFromFiles(this)"/>
-        <input type="file" id="f-imgCameraInput" accept="image/*" capture="environment" style="display:none" onchange="addImagesFromFiles(this)"/>
-      </div>
-      <div class="img-thumb-grid" id="fImgGrid"></div>
-      <div class="img-hint" id="fImgHint">No images added yet.</div>
-      <div class="img-hint" id="fImgOrderHint" style="display:none">Drag a photo to reorder — the first photo is the cover image shown on cards.</div>
     </div>
     <div class="form-group">
       <label class="form-label">Description</label>
@@ -15718,7 +15734,7 @@ function openDetailReal(id) {
 
   document.getElementById('addModalTitleText').textContent = p.propertyId || 'Property details';
   const sub = document.getElementById('addModalSubtitleText');
-  const subArea = [p.location?.area || '', propDistanceGated(p) ? propDistanceText(p) : ''].filter(Boolean).join(' · ');
+  const subArea = p.location?.area || ''; // distance (km) intentionally not shown in the property view header
   if (sub) { sub.textContent = subArea; sub.style.display = subArea ? '' : 'none'; }
 
   // Render the same photo slider used on the property card (large image,
@@ -17157,6 +17173,21 @@ function sharePropertyWhatsApp(propId) {
 }
 
 const NOBLANK_SELECT_IDS = ['f-floor', 'f-negotiable', 'f-noticePeriod', 'f-leaseDuration', 'f-petsAllowed', 'f-nonVegAllowed', 'f-leaseDurationVal', 'f-leaseType', 'f-lockInPeriod', 'f-leaseNoticePeriod', 'f-leasePets', 'f-leaseNonVeg', 'f-pgRoomFurnishing', 'f-pgNotice', 'f-pgMeals', 'f-pgFoodType', 'f-pgGateTime', 'f-pgVisitorPolicy', 'f-ss24hrs', 'f-ssCancellation', 'f-ssFurnish', 'f-ssCouples', 'f-sellTotalFloors', 'f-sellBalconies', 'f-sellOwnership', 'f-sellPossession', 'f-sellRera', 'f-sellKhataType', 'f-sellLoanStatus']; // dropdowns without a blank first option — always start on their first choice
+/* Security Deposit auto-fill: typing the Monthly Rent fills the deposit with 2 months' rent (rent x 2).
+   The deposit stays fully editable — once the user types their own deposit it is left alone (clearing it
+   re-enables the auto-fill). Edit / clone / restored drafts keep their saved deposit. Rent listings only. */
+let _depositManual = false;
+function autoFillDepositFromRent() {
+  if (_depositManual) return;
+  const dep = document.getElementById('f-deposit'), wrap = document.getElementById('f-depositWrap'), pricing = document.getElementById('addPricingSection');
+  if (!dep || !wrap || wrap.style.display === 'none' || (pricing && pricing.style.display === 'none')) return; // not shown for Lease / PG / Short Stay / Sell
+  const rent = parseFloat(document.getElementById('f-rent').value);
+  dep.value = rent > 0 ? String(Math.min(Math.round(rent * 2), 9999999)) : '';
+}
+function onDepositManualInput() {
+  const dep = document.getElementById('f-deposit');
+  _depositManual = !!(dep && dep.value.trim() !== '');
+}
 function resetListingForm() {
   // Reset all standard inputs/selects/textareas inside the modal
   document.querySelectorAll('#addModal input:not([type="checkbox"]), #addModal select, #addModal textarea').forEach(el => { el.value = ''; });
@@ -17169,11 +17200,11 @@ function resetListingForm() {
   if (noticeRent) noticeRent.value = '3 Months';
   if (noticeLease) noticeLease.value = '3 Months';
   if (noticePg) noticePg.value = '15 Days';
-  // Re-apply default lease durations (12 Months for Rent, 2 Years for Lease)
+  // Re-apply default lease durations (11 Months for Rent, 2 Years for Lease)
   // which the blanket reset above just cleared back to the placeholder.
   const leaseDurRent = document.getElementById('f-leaseDuration');
   const leaseDurLease = document.getElementById('f-leaseDurationVal');
-  if (leaseDurRent) leaseDurRent.value = '12 Months';
+  if (leaseDurRent) leaseDurRent.value = '11 Months';
   if (leaseDurLease) leaseDurLease.value = '2 Years';
   // Re-apply default City (Bangalore) which the blanket reset above just
   // cleared back to blank.
@@ -17198,11 +17229,28 @@ function resetListingForm() {
   const waterReset = document.getElementById('f-waterCharge');
   if (elecReset) elecReset.disabled = false;
   if (waterReset) waterReset.disabled = false;
+  _depositManual = false; // fresh form: Security Deposit follows Monthly Rent x 2 again
+  _utilManual = false;    // ...and Electricity / Water follow Maintenance again
+  // Pricing defaults for a brand-new rent listing (still fully editable): Maintenance 0, Escalation 5%,
+  // Electricity and Water "Separate". Edit/clone re-fill these from the saved listing in applyImportedProperty().
+  const maintDef = document.getElementById('f-maintenance');
+  const escDef = document.getElementById('f-escalation');
+  if (maintDef) maintDef.value = '0';
+  if (escDef) escDef.value = '5';
+  if (elecReset) elecReset.value = 'Separate';
+  if (waterReset) waterReset.value = 'Separate';
+  const areaTypeDef = document.getElementById('f-areaType'); // Area Type (Sell form) starts on Carpet Area
+  if (areaTypeDef) areaTypeDef.value = 'Carpet Area';
+  const toiletDef = document.getElementById('f-toiletType'), pgToiletDef = document.getElementById('f-pgToiletType'); // Toilet Type starts on Western
+  if (toiletDef) toiletDef.value = 'Western';
+  if (pgToiletDef) pgToiletDef.value = 'Western';
   // Uncheck all checkboxes (amenities + misc toggles)
   document.querySelectorAll('#addModal input[type="checkbox"]').forEach(el => { el.checked = false; });
-  // Brand-new listing: "Owner staying in same building?" defaults to Yes.
+  // Brand-new listing: "Owner Lives Here?" defaults to No and Contact Time to Any (both still changeable).
   const sameAddrChk = document.getElementById('f-sameAsBuildingAddress');
-  if (sameAddrChk) sameAddrChk.value = 'Yes';
+  if (sameAddrChk) sameAddrChk.value = 'No';
+  const contactTimeDef = document.getElementById('f-contactTime');
+  if (contactTimeDef) contactTimeDef.value = 'Any';
   // Clear amenity unit qty fields and re-render
   amClearAll();
   // Reset tenant preference dropdown label/hidden value (checkboxes were
@@ -17330,6 +17378,8 @@ function restoreListingDraft() {
     if (el.type === 'checkbox') el.checked = !!draft.fields[id];
     else el.value = draft.fields[id];
   });
+  { const _dp = document.getElementById('f-deposit'); _depositManual = !!(_dp && _dp.value.trim() !== ''); }
+  _utilManual = true; // a restored draft keeps its own Electricity / Water
   fImages = Array.isArray(draft.fImages) ? draft.fImages.slice() : [];
   renderFImages();
   renderAmSelected();
@@ -17443,11 +17493,11 @@ function unlockIdentityFieldsForEdit() {
   });
 }
 /* "Listed by": locked to the logged-in account's own type (owner/broker/agent/builder). */
-const LISTED_BY_BY_ACCOUNT = { owner: 'Owner', broker: 'Broker', agent: 'Agent', builder: 'Builder' };
+const LISTED_BY_BY_ACCOUNT = { owner: 'Owner', pg: 'Owner', broker: 'Broker', agent: 'Agent', builder: 'Builder' }; // pg accounts list as Owner (same mapping as the server)
 function lockListedByToAccount() {
   const u = getLoggedInUser();
   // Video Tour (URL / Upload / Record) is available to every listing account: owner, PG, broker, builder, agent.
-  { const vg = document.getElementById('videoUrlGroup'); if (vg) vg.style.display = (u && ['owner','pg','broker','builder','agent'].includes(u.accountType)) ? '' : 'none'; }
+  { const _vok = !!(u && ['owner','pg','broker','builder','agent'].includes(u.accountType)); ['videoUrlGroup','videoChooseHint','videoOrDivider'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = _vok ? '' : 'none'; }); }
   const sel = document.getElementById('f-listedBy');
   if (!u || !sel) return;
   const locked = LISTED_BY_BY_ACCOUNT[u.accountType];
@@ -17459,6 +17509,7 @@ function lockListedByToAccount() {
   if (u.accountType === 'agent') { // agents (adding OR editing) pick "Listed by" themselves: Owner / Broker / Builder / Agent
     sel.disabled = false;
     sel.title = '';
+    if (!sel.value) sel.value = 'Agent'; // starts on the logged-in agent (e.g. after Clear form), still changeable
     updateBrokerageFields();
     return;
   }
@@ -17469,6 +17520,7 @@ function lockListedByToAccount() {
   } else {
     sel.disabled = false;
     sel.title = '';
+    if (!sel.value) sel.value = 'Owner';
   }
   updateBrokerageFields();
 }
@@ -17572,7 +17624,7 @@ function applyImportedProperty(p) {
   sv('f-ownerEmail', owner.email);
   sv('f-ownerAltPhone', owner.altPhone);
   sv('f-ownerCaretakerPhone', owner.caretakerPhone);
-  sv('f-contactTime', owner.contactTime);
+  sv('f-contactTime', owner.contactTime != null ? owner.contactTime : ''); // blank (not the new-listing default) when the saved listing had none
   // Older listings stored an address instead of the Yes/No flag — same address as the building means Yes.
   { const _sa = document.getElementById('f-sameAsBuildingAddress'); if (_sa) _sa.value = owner.sameAsBuilding || ((owner.address && owner.address === location.address) ? 'Yes' : 'No'); }
   // Agent contact is editable — show what was saved, falling back to the logged-in agent's account details.
@@ -17587,12 +17639,13 @@ function applyImportedProperty(p) {
   } else {
     sv('f-rent', price.rent);
     if (isPG) sv('f-pgDeposit', price.deposit);
-    else if (!isShortStay) sv('f-deposit', price.deposit);
-    sv('f-maintenance', price.maintenance);
-    if (price.rentIncrease) sv('f-escalation', parseFloat(price.rentIncrease));
-    sv('f-electricityIncluded', price.electricity);
-    sv('f-waterCharge', price.water);
+    else if (!isShortStay) { sv('f-deposit', price.deposit); _depositManual = price.deposit != null && price.deposit !== ''; } // keep the saved deposit when the rent is edited
+    sv('f-maintenance', price.maintenance != null ? price.maintenance : ''); // blank (not the new-listing default) when the saved listing had none
+    sv('f-escalation', price.rentIncrease ? parseFloat(price.rentIncrease) : '');
+    sv('f-electricityIncluded', price.electricity != null ? price.electricity : '');
+    sv('f-waterCharge', price.water != null ? price.water : '');
     sv('f-negotiable', (price.negotiable || '').toLowerCase() === 'yes' ? 'yes' : (price.negotiable || '').toLowerCase() === 'no' ? 'no' : '');
+    _utilManual = true; // keep the saved Electricity / Water whatever the maintenance is
     onMaintenanceChange();
   }
   // Older listings used day-based fees — show the equivalent percentage (15 days = 50%, 1 month = 100%).
@@ -17622,7 +17675,7 @@ function applyImportedProperty(p) {
   sv('f-floor', property.floor);
   sv('f-flatNo', property.flatNo);
   sv('f-baths', isPG ? '1' : property.bathrooms);
-  if (!isPG && !isShortStay) sv('f-toiletType', property.toiletType);
+  if (!isPG && !isShortStay) sv('f-toiletType', property.toiletType != null ? property.toiletType : ''); // blank (not the new-listing default) when the saved listing had none
   if (!isPG && !isShortStay) sv('f-kitchenType', property.kitchenType);
   sv('f-furnishing', property.furnish);
   if (isPG) sv('f-pgAvailableFrom', pg.available);
@@ -17684,7 +17737,7 @@ function applyImportedProperty(p) {
     sv('f-pgMeals', pg.meals);
     sv('f-pgOccupancy', pg.occupancy);
     sv('f-pgBathroom', pg.bathroom);
-    sv('f-pgToiletType', pg.toiletType);
+    sv('f-pgToiletType', pg.toiletType != null ? pg.toiletType : '');
     sv('f-pgRoomFurnishing', pg.furnish);
     sv('f-pgFoodType', pg.food);
     sv('f-pgVisitorPolicy', pg.visitors);
@@ -17724,7 +17777,7 @@ function applyImportedProperty(p) {
     sv('f-sellRoadWidth', sale.roadWidth);
     sv('f-sellOpenSides', sale.openSides);
     sv('f-sellCornerProperty', sale.cornerProperty);
-    sv('f-areaType', sale.areaType);
+    sv('f-areaType', sale.areaType != null ? sale.areaType : ''); // blank (not the new-listing default) when the saved listing had none
     if (typeof syncOverlookingCheckboxesFromValue === 'function') syncOverlookingCheckboxesFromValue(sale.overlooking);
     updateSellPricePerSqft();
   }
@@ -22133,6 +22186,31 @@ document.addEventListener('click', function(e) {
    That path is written into #f-videoUrl, so the rest of the form (payload, edit, view, player)
    treats an uploaded video exactly like a pasted link.
 ═══════════════════════════════════════════════ */
+const LISTING_IMAGE_MAX_MB = 8; // keep in sync with the image upload limit in server.js
+/* "i" icon beside the Video / Image labels: opens the shared popup (same look as the confirm dialogs) with the accepted formats and size limits. */
+function toggleMediaInfo(ev, kind) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  const isVideo = kind === 'video';
+  const rows = isVideo
+    ? [['Formats', 'MP4, WebM, MOV, OGG (MP4 works best)'],
+       ['Max size', LISTING_VIDEO_MAX_MB + ' MB per video'],
+       ['Limit', 'One video per listing'],
+       ['Tip', 'Use Record or upload from your gallery. Keep it short so it uploads quickly.']]
+    : [['Formats', 'JPG, PNG, WebP, GIF, HEIC / HEIF'],
+       ['Max size', LISTING_IMAGE_MAX_MB + ' MB per photo'],
+       ['Limit', 'Add as many photos as you need'],
+       ['Tip', 'The first photo is the cover shown on cards. Drag photos to reorder.']];
+  showConfirmDialog({
+    title: isVideo ? 'Video requirements' : 'Photo requirements',
+    html: '<ul class="mi-rows">' + rows.map(r => '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>').join('') + '</ul>',
+    okText: 'Got it',
+    hideCancel: true,
+    variant: 'info',
+    iconSvg: isVideo
+      ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+  });
+}
 const LISTING_VIDEO_MAX_MB = 50; // keep in sync with VIDEO_MAX_BYTES in server.js
 const LISTING_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/ogg'];
 const OWN_VIDEO_PATH_RE = /^\/videos\/[a-f0-9]{24}\.(mp4|webm|mov|ogg)$/i;
@@ -22645,7 +22723,8 @@ function updateBrokerageFields() {
   const blk = document.getElementById('f-brokerageBlock');
   if (blk) blk.style.display = (lb && lb.value === 'Broker') ? '' : 'none'; // brokerage fee block only for Broker listings
   const agentBlk = document.getElementById('agentDetailsSection');
-  if (agentBlk) agentBlk.style.display = (lb && lb.value === 'Agent') ? '' : 'none';
+  // Agent Details (phone + name) stay hidden: they are auto-filled from the logged-in agent's account and still saved with the listing.
+  if (agentBlk) agentBlk.style.display = 'none';
   onBrokerageChange();
 }
 function onBrokerageChange() {
@@ -22774,10 +22853,19 @@ function formatFloorOrdinal(el) {
   }
   el.value = n + suffix;
 }
+/* Maintenance > 0 means utilities are covered: Electricity and Water switch to "Included"; at 0 / blank they go back
+   to "Separate". Both stay editable — once the user picks Electricity or Water themselves, maintenance no longer
+   changes them. Edit / clone / restored drafts keep their saved values. */
+let _utilManual = false;
 function onMaintenanceChange() {
-  // Electricity and water charges are independent of maintenance — the
-  // user picks these themselves regardless of what's entered here.
+  if (_utilManual) return;
+  const m = parseFloat((document.getElementById('f-maintenance') || {}).value);
+  const elec = document.getElementById('f-electricityIncluded'), water = document.getElementById('f-waterCharge');
+  const v = m > 0 ? 'Included' : 'Separate';
+  if (elec) elec.value = v;
+  if (water) water.value = v;
 }
+function onUtilityManualChange() { _utilManual = true; }
 // Pulls a 6-digit Indian pincode out of a free-text address string, e.g.
 // "...Koramangala, Bengaluru, Karnataka 560034, India" -> "560034".
 function extractPincodeFromAddress(text) {
@@ -23229,7 +23317,7 @@ function buildListingPayload() {
       altPhone:     gv('f-ownerAltPhone') || '',
       caretakerPhone: gv('f-ownerCaretakerPhone') || '',
       contactTime:  gv('f-contactTime') || null,
-      sameAsBuilding: gv('f-sameAsBuildingAddress') || 'Yes',
+      sameAsBuilding: gv('f-sameAsBuildingAddress') || 'No',
       agentPhone:   (document.getElementById('f-listedBy').value === 'Agent' && gv('f-agentPhone')) || null,
       agentArea:    (document.getElementById('f-listedBy').value === 'Agent' && gv('f-agentArea')) || null,
     },
@@ -23578,7 +23666,7 @@ async function pickContactFromDevice(fieldId, nameFieldId) {
 
 /* ── Confirm dialog (Promise-based replacement for window.confirm()) ──
    Usage: if (!await showConfirmDialog({ message: 'Delete this?' })) return; */
-function showConfirmDialog({ title = 'Are you sure?', message = 'This action cannot be undone.', okText = 'Confirm', cancelText = 'Cancel', variant = 'danger' } = {}) {
+function showConfirmDialog({ title = 'Are you sure?', message = 'This action cannot be undone.', okText = 'Confirm', cancelText = 'Cancel', variant = 'danger', html = null, hideCancel = false, iconSvg = null } = {}) {
   return new Promise(resolve => {
     const overlay   = document.getElementById('confirmOverlay');
     const iconEl    = document.getElementById('confirmIcon');
@@ -23588,9 +23676,12 @@ function showConfirmDialog({ title = 'Are you sure?', message = 'This action can
     const cancelBtn = document.getElementById('confirmCancelBtn');
 
     titleEl.textContent = title;
-    msgEl.textContent = message;
+    if (html != null) msgEl.innerHTML = html; else msgEl.textContent = message;
     okBtn.textContent = okText;
     cancelBtn.textContent = cancelText;
+    cancelBtn.style.display = hideCancel ? 'none' : '';
+    if (iconEl._origSvg == null) iconEl._origSvg = iconEl.innerHTML; // remember the default (trash) icon so other dialogs get it back
+    iconEl.innerHTML = iconSvg != null ? iconSvg : iconEl._origSvg;
 
     const isInfo = variant === 'info';
     iconEl.classList.toggle('info', isInfo);
