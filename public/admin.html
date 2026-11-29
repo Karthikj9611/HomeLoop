@@ -2504,6 +2504,46 @@ body.pact-hide-booked #propertyTable .pact-booked{display:none!important}
 /* ── Property EDIT form styles (ported from index.html's list-your-property form) ── */
 .form-group{margin-bottom:14px}
 .form-label{font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px;display:block}
+.media-info-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;margin:-2px 0 0 6px;vertical-align:middle;border:none;background:transparent;color:var(--brand);cursor:pointer;border-radius:50%;transition:background .15s,transform .15s}
+.media-info-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.media-info-btn:hover,.media-info-btn[aria-expanded="true"]{background:rgba(240,80,110,.12);transform:scale(1.08)}
+.add-modal.view-mode #videoChooseHint,.add-modal.view-mode #videoOrDivider{display:none}
+.video-choose-hint{font-size:12px;color:var(--text-3);margin:0 0 10px;line-height:1.45}
+.video-choose-hint b{color:var(--text-2);font-weight:700}
+.video-or-divider{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--text-3);font-size:11px;font-weight:800;letter-spacing:.12em}
+.video-or-divider::before,.video-or-divider::after{content:"";flex:1;height:1px;background:var(--border-2)}
+.video-or-divider span{padding:3px 11px;border:1.5px solid var(--border-2);border-radius:999px;background:#fff}
+.confirm-msg .mi-rows{text-align:left;margin:4px 0 0;padding:0;list-style:none;border-top:1px solid var(--border-2)}
+.confirm-msg .mi-rows li{display:flex;gap:12px;padding:9px 2px;border-bottom:1px solid var(--border-2);font-size:.84rem;line-height:1.45}
+.confirm-msg .mi-rows li:last-child{border-bottom:none}
+.confirm-msg .mi-rows b{flex:0 0 72px;color:var(--text);font-weight:700}
+.confirm-msg .mi-rows span{flex:1;color:var(--text-2)}
+.identity-locked-hint{font-size:11px;color:var(--text-3);margin-top:2px}
+#addModal .identity-locked-hint,#addModal .img-hint{display:none!important}
+/* List/Edit form look — same sizing as the index.html list form (scoped to the modal so the rest of admin is untouched) */
+#addModal .form-input,#addModal .form-select{padding:7px 12px;font-size:16px}
+#addModalBox{box-shadow:0 30px 80px -16px rgba(15,12,13,.38),0 8px 24px rgba(15,12,13,.14)}
+#addModal .img-thumb{width:84px;height:84px}
+#addModal .img-thumb-cover{bottom:auto;top:3px}
+/* Small screens: full-width form modal, no side gaps; property VIEW modal stays centred with equal gaps */
+@media (max-width:600px){
+  #addModal{padding:0}
+  #addModalBox{width:100% !important;max-width:none !important;border-radius:0;max-height:100vh;max-height:100dvh}
+  #addModalBox .add-modal-header{padding-left:10px !important;padding-right:10px !important}
+  #addModalScrollBody{padding-left:6px !important;padding-right:6px !important}
+  #addModalScrollBody .form-row{gap:6px}
+  #addModalScrollBody .lm-section{margin-left:2px;margin-right:2px}
+}
+@media (max-width:600px){
+  #addModal:has(#addModalBox.view-mode){padding:16px !important}
+  #addModalBox.view-mode{
+    width:calc(100% - 32px) !important;max-width:calc(100% - 32px) !important;
+    margin:auto !important;border-radius:var(--radius-xl,20px) !important;
+    max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+  }
+  #addModalBox.view-mode .add-modal-header{padding-left:14px !important;padding-right:14px !important}
+  #addModalBox.view-mode #addModalScrollBody{padding-left:14px !important;padding-right:14px !important}
+}
 .form-input{
   width:100%;border:1.5px solid var(--border-2);border-radius:9px;
   padding:9px 12px;font-size:13px;color:var(--brand);background:var(--bg);
@@ -5391,101 +5431,13 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
          sense to show read-only. -->
     <div id="listingFormSections">
 
-    <!-- ===== PASTE WHATSAPP MESSAGE (Rent only) ===== -->
-    <div id="waPasteBox" style="margin-bottom:14px">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <button type="button" onclick="waOpenModal()" style="background:var(--brand);color:#fff;border:none;border-radius:9px;padding:0 16px;height:36px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">Paste filled message</button>
-        <button type="button" onclick="waOpenSample()" style="background:transparent;color:var(--brand);border:1.5px solid var(--brand);border-radius:9px;padding:0 16px;height:36px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">Sample message</button>
-        <span id="waPasteStatus" style="font-size:12px;font-weight:600;flex:1;min-width:140px"></span>
-      </div>
-      <div id="waModal" role="dialog" aria-modal="true" aria-label="Paste WhatsApp message" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px">
-        <div style="background:var(--bg,#fff);color:var(--text,#222);border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <div style="font-size:16px;font-weight:800">Paste WhatsApp message</div>
-            <button type="button" onclick="waCloseModal()" aria-label="Close" style="background:var(--brand);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;line-height:1;cursor:pointer">✕</button>
-          </div>
-          <div style="position:relative;width:100%"><pre id="waPasteHl" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;background:var(--bg-2,#f7f7f9);color:var(--text,#222);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1.5px solid var(--border-2,#d0d0d0);border-radius:10px;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-y:scroll;margin:0;width:100%;border-color:transparent"></pre><textarea id="waPasteText" rows="11" oninput="waSaveDraft();waHlRender('waPasteText','waPasteHl')" spellcheck="false" placeholder="Paste the owner's message here" onscroll="waHlRender('waPasteText','waPasteHl')" style="position:relative;display:block;resize:vertical;background:transparent;color:transparent;caret-color:var(--text,#222);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:12px;border:1.5px solid var(--border-2,#d0d0d0);border-radius:10px;box-sizing:border-box;white-space:pre-wrap;word-break:break-word;overflow-y:scroll;margin:0;width:100%;"></textarea></div>
-          <div id="waModalErr" style="font-size:12px;font-weight:600;color:#c0392b;min-height:16px;margin-top:6px"></div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap">
-            <button type="button" onclick="waClearMsg()" style="background:transparent;border:1.5px solid var(--border-2,#d0d0d0);color:var(--text,#222);border-radius:9px;padding:0 16px;height:36px;font-size:13px;font-weight:700;cursor:pointer">Clear</button>
-            <button type="button" onclick="waCloseModal()" style="background:transparent;border:1.5px solid var(--border-2,#d0d0d0);color:var(--text,#222);border-radius:9px;padding:0 16px;height:36px;font-size:13px;font-weight:700;cursor:pointer">Close</button>
-            <button type="button" onclick="waSubmitMsg()" style="background:var(--brand);color:#fff;border:none;border-radius:9px;padding:0 20px;height:36px;font-size:13px;font-weight:700;cursor:pointer">Submit</button>
-          </div>
-        </div>
-      </div>
-      <style>
-        #waSampleText.wa-editing{background:#fffbe6 !important}
-        #waSampleText.wa-editing .wa-k{color:#1e8449 !important}
-        #waSampleText.wa-editing .wa-v{color:#222 !important;display:inline-block;max-width:100%;vertical-align:top;min-width:2ch;background:#fff;border-radius:4px;padding:0 4px;outline:1px dashed #1e8449;cursor:text}
-        #waSampleText.wa-editing .wa-v:focus{outline:2px solid #1e8449}
-        #waSampleText.wa-editing .wa-o{color:#9a8f5a !important}
-      </style>
-      <div id="waSampleModal" role="dialog" aria-modal="true" aria-label="Sample WhatsApp message" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px">
-        <div style="background:var(--bg,#fff);color:var(--text,#222);border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-            <div style="font-size:16px;font-weight:800">Sample WhatsApp message</div>
-            <button type="button" onclick="waCloseSample()" aria-label="Close" style="background:var(--brand);color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;line-height:1;cursor:pointer">✕</button>
-          </div>
-          <div style="font-size:12px;font-weight:600;color:var(--text-3,#777);margin-bottom:10px">Keep the keys, change the values</div>
-          <pre id="waSampleText" contenteditable="false" spellcheck="false" onpaste="waSamplePaste(event)" onkeydown="waSampleKey(event)" style="outline:none;cursor:default;margin:0;max-height:55vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12.5px/1.6 inherit;color:var(--text,#222);border:1px dashed var(--border-2,#d0d0d0);border-radius:10px;padding:12px 14px;background:var(--bg-2,#fafafa)"><span class="wa-k" style="color:var(--brand);font-weight:700">Listed by:</span> <span class="wa-v" style="color:#1f6fb2">Owner</span><span class="wa-o" style="color:#8a8a8a"> [Owner | Agent | Builder]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Property name:</span> <span class="wa-v" style="color:#1f6fb2">Sri Sai Residency</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Area:</span> <span class="wa-v" style="color:#1f6fb2">HSR Layout</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">City:</span> <span class="wa-v" style="color:#1f6fb2">Bangalore</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Full address:</span> <span class="wa-v" style="color:#1f6fb2">24, 27th Main Rd, Sector 2, HSR Layout, Bengaluru, Karnataka 560102</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Pincode:</span> <span class="wa-v" style="color:#1f6fb2">560102</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Google Maps location link:</span> <span class="wa-v" style="color:#1f6fb2">https://maps.app.goo.gl/Xk3q9TrPz7YhA2eM8</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Owner name:</span> <span class="wa-v" style="color:#1f6fb2">Ramesh Kumar</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Phone:</span> <span class="wa-v" style="color:#1f6fb2">9876543210</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Alternate number:</span> <span class="wa-v" style="color:#1f6fb2">9845012345</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Caretaker number:</span> <span class="wa-v" style="color:#1f6fb2">9900112233</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Email:</span> <span class="wa-v" style="color:#1f6fb2">ramesh.kumar@gmail.com</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Preferred contact time:</span> <span class="wa-v" style="color:#1f6fb2">Evening</span><span class="wa-o" style="color:#8a8a8a"> [Any | Morning | Afternoon | Evening]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Owner staying in same building:</span> <span class="wa-v" style="color:#1f6fb2">Yes</span><span class="wa-o" style="color:#8a8a8a"> [Yes | No]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Monthly rent:</span> <span class="wa-v" style="color:#1f6fb2">28000</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Security deposit:</span> <span class="wa-v" style="color:#1f6fb2">150000</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Maintenance:</span> <span class="wa-v" style="color:#1f6fb2">2500</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Escalation:</span> <span class="wa-v" style="color:#1f6fb2">5</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Electricity:</span> <span class="wa-v" style="color:#1f6fb2">Separate</span><span class="wa-o" style="color:#8a8a8a"> [Included | Separate | Shared meter]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Water:</span> <span class="wa-v" style="color:#1f6fb2">Kaveri</span><span class="wa-o" style="color:#8a8a8a"> [Included | Separate | Tanker | Kaveri | Borewell]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Price negotiable:</span> <span class="wa-v" style="color:#1f6fb2">Yes</span><span class="wa-o" style="color:#8a8a8a"> [Yes | No]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Property type:</span> <span class="wa-v" style="color:#1f6fb2">Apartment</span><span class="wa-o" style="color:#8a8a8a"> [Apartment | House | Standalone | Villa | Studio | Duplex | Penthouse | Bungalow | Loft | Cottage | Farmhouse | PG | Hostel | Homestay | Plot / Land]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">BHK:</span> <span class="wa-v" style="color:#1f6fb2">2 BHK</span><span class="wa-o" style="color:#8a8a8a"> [1 RK | 1 BHK | 2 BHK | 3 BHK | 4 BHK]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Floor:</span> <span class="wa-v" style="color:#1f6fb2">3</span><span class="wa-o" style="color:#8a8a8a"> [0 to 9 (0 = Ground)]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Flat no:</span> <span class="wa-v" style="color:#1f6fb2">B-304</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Area sqft:</span> <span class="wa-v" style="color:#1f6fb2">1150</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Bathrooms:</span> <span class="wa-v" style="color:#1f6fb2">2</span><span class="wa-o" style="color:#8a8a8a"> [1 | 2 | 3 | 4+]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Toilet type:</span> <span class="wa-v" style="color:#1f6fb2">Western</span><span class="wa-o" style="color:#8a8a8a"> [Western | Indian | Both]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Furnishing:</span> <span class="wa-v" style="color:#1f6fb2">Semi</span><span class="wa-o" style="color:#8a8a8a"> [Fully | Semi | Basic]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Kitchen type:</span> <span class="wa-v" style="color:#1f6fb2">L-Shaped</span><span class="wa-o" style="color:#8a8a8a"> [Straight | Parallel | L-Shaped | U-Shaped | Open | Closed | Island | Modular]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Facing:</span> <span class="wa-v" style="color:#1f6fb2">East</span><span class="wa-o" style="color:#8a8a8a"> [North | South | East | West | North-East | North-West | South-East | South-West]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Age of property:</span> <span class="wa-v" style="color:#1f6fb2">4</span><span class="wa-o" style="color:#8a8a8a"> [New | 1 to 20 years]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Bike parking:</span> <span class="wa-v" style="color:#1f6fb2">1</span><span class="wa-o" style="color:#8a8a8a"> [0 to 4]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Car parking:</span> <span class="wa-v" style="color:#1f6fb2">1</span><span class="wa-o" style="color:#8a8a8a"> [0 to 4]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Tenant preference:</span> <span class="wa-v" style="color:#1f6fb2">Family, Bachelor</span><span class="wa-o" style="color:#8a8a8a"> [Any | Family | Bachelor | Female only]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">No. of persons allowed:</span> <span class="wa-v" style="color:#1f6fb2">4</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Available from:</span> <span class="wa-v" style="color:#1f6fb2">01/11/2026</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Notice period:</span> <span class="wa-v" style="color:#1f6fb2">2 Months</span><span class="wa-o" style="color:#8a8a8a"> [15 Days | 1 Month | 2 Months | 3 Months]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Contract term:</span> <span class="wa-v" style="color:#1f6fb2">11 Months</span><span class="wa-o" style="color:#8a8a8a"> [Any | 6 Months | 11 Months | 12 Months | 24 Months | 36 Months | 48 Months | 48+ Months]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Pets allowed:</span> <span class="wa-v" style="color:#1f6fb2">No</span><span class="wa-o" style="color:#8a8a8a"> [Yes | No | Restricted]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Non-veg allowed:</span> <span class="wa-v" style="color:#1f6fb2">Yes</span><span class="wa-o" style="color:#8a8a8a"> [Yes | No]</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Amenities:</span> <span class="wa-v" style="color:#1f6fb2">AC x2, Balcony x1, Bed &amp; mattress x2, CCTV, Chimney, Cupboards x3, Elevator, Garden, Geyser x2, Gym, Laundry, Meals included, Microwave, Piped gas connection, Power backup, Refrigerator, RO water filter, Sofa, Washing machine, Wi-Fi</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Video tour link:</span> <span class="wa-v" style="color:#1f6fb2">https://youtu.be/dQw4w9WgXcQ</span>
-<span class="wa-k" style="color:var(--brand);font-weight:700">Description:</span> <span class="wa-v" style="color:#1f6fb2">Well maintained 2 BHK in 2nd sector HSR, 5 mins walk to market. East facing, 24x7 water, covered parking.</span></pre>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
-            <button type="button" id="waSampleCopy" onclick="waCopySample()" style="background:var(--brand);color:#fff;border:none;border-radius:9px;padding:0 20px;height:36px;font-size:13px;font-weight:700;cursor:pointer">Copy</button>
-            <button type="button" id="waSampleShare" onclick="waShareSample()" style="background:#25D366;color:#fff;border:none;border-radius:9px;padding:0 16px;height:36px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-1.7-.8-2.8-1.5-3.9-3.4-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.100 3.200 5.100 4.500 1.900.8 2.600.9 3.500.7.600-.1 1.700-.7 2-1.400.2-.7.2-1.300.2-1.400-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2z"/></svg>Share</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- ===== 1. BASIC INFORMATION ===== -->
     <div class="lm-section">📋 Basic Information</div>
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
       <div class="form-group" id="f-typeWrap">
         <label class="form-label">Status <span style="color:var(--brand)">*</span></label>
         <select class="form-select" id="f-type" onchange="onAdminStatusChange(this)">
-          <option value="Lease">Lease</option><option selected value="Rent">Rent</option><option value="Sell">Sell</option>
+          <option value="Lease" hidden>Lease</option><option selected value="Rent">Rent</option><option value="PG">PG &amp; Coliving</option><option value="Sell">Sell</option>
         </select>
       </div>
       <div class="form-group">
@@ -5547,10 +5499,10 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
       </div>
       <div class="form-group">
         <label class="form-label">Owner Lives Here?</label>
-        <select class="form-select" id="f-sameAsBuildingAddress"><option value="No">No</option><option selected value="Yes">Yes</option></select>
+        <select class="form-select" id="f-sameAsBuildingAddress"><option selected value="No">No</option><option value="Yes">Yes</option></select>
       </div>
     </div>
-    <!-- Agent Details — own tab, shown only when Listed by = Agent -->
+    <!-- Agent Details — hidden from the form (auto-filled from the agent's account and still saved) -->
     <div id="agentDetailsSection" style="display:none">
     <div class="lm-section">🧑‍💼 Agent Details</div>
     <div class="form-row" style="grid-template-columns:1fr 1fr">
@@ -5718,7 +5670,7 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
     <div id="addPricingSection">
     <div class="lm-section">💰 Pricing</div>
     <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
-      <div class="form-group"><label class="form-label" id="f-rentLabel">Monthly Rent <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-rent" min="0" max="9999999" oninput="updateSellPricePerSqft()" /></div>
+      <div class="form-group"><label class="form-label" id="f-rentLabel">Monthly Rent <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-rent" min="0" max="9999999" oninput="updateSellPricePerSqft();autoFillDepositFromRent()" /></div>
       <!-- Sell-only, read-only, auto-computed from price ÷ area (same live
            sanity-check nudge 99acres shows sellers while pricing a resale).
            readOnly → excluded from the required-field system automatically. -->
@@ -5726,16 +5678,16 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
         <label class="form-label">Price Per Sqft</label>
         <input class="form-input" type="text" id="f-pricePerSqft" readonly />
       </div>
-      <div class="form-group" id="f-depositWrap"><label class="form-label">Security Deposit <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-deposit" min="0" max="9999999" /></div>
+      <div class="form-group" id="f-depositWrap"><label class="form-label">Security Deposit <span style="color:var(--brand)">*</span></label><input class="form-input" type="number" id="f-deposit" min="0" max="9999999" oninput="onDepositManualInput()" /></div>
       <div class="form-group" id="f-maintenanceWrap"><label class="form-label">Maintenance</label><input class="form-input" type="number" id="f-maintenance" oninput="onMaintenanceChange()" /></div>
       <div class="form-group" id="f-escalationWrap"><label class="form-label">Escalation</label><input class="form-input" type="number" step="0.5" id="f-escalation" /></div>
       <div class="form-group" id="f-electricityWrap">
         <label class="form-label">Electricity</label>
-        <select class="form-select" id="f-electricityIncluded"><option>Included</option><option>Separate</option><option>Shared meter</option></select>
+        <select class="form-select" id="f-electricityIncluded" onchange="onUtilityManualChange()"><option>Included</option><option>Separate</option><option>Shared meter</option></select>
       </div>
       <div class="form-group" id="f-waterWrap">
         <label class="form-label">Water</label>
-        <select class="form-select" id="f-waterCharge"><option>Borewell</option><option selected>Included</option><option>Kaveri</option><option>Separate</option><option>Tanker</option></select>
+        <select class="form-select" id="f-waterCharge" onchange="onUtilityManualChange()"><option>Borewell</option><option selected>Included</option><option>Kaveri</option><option>Separate</option><option>Tanker</option></select>
       </div>
 	  <div class="form-group" id="f-negotiableWrap">
         <label class="form-label">Price Negotiable</label>
@@ -5770,7 +5722,7 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
       <div class="lm-section">📅 Availability &amp; Terms</div>
       <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
         <div class="form-group"><label class="form-label">Notice Period</label><select class="form-select" id="f-noticePeriod"><option>15 Days</option><option>1 Month</option><option>2 Months</option><option selected>3 Months</option></select></div>
-        <div class="form-group"><label class="form-label">Contract Term</label><select class="form-select" id="f-leaseDuration"><option>6 Months</option><option>11 Months</option><option selected>12 Months</option><option>24 Months</option><option>36 Months</option><option>48 Months</option><option>48+ Months</option></select></div>
+        <div class="form-group"><label class="form-label">Contract Term</label><select class="form-select" id="f-leaseDuration"><option>6 Months</option><option selected>11 Months</option><option>12 Months</option><option>24 Months</option><option>36 Months</option><option>48 Months</option><option>48+ Months</option></select></div>
       </div>
       <div class="lm-section">⚖️ Tenant Rules</div>
       <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
@@ -5942,8 +5894,28 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
     <!-- ===== 8. MEDIA & DESCRIPTION ===== -->
     <div id="mediaSection">
     <div class="lm-section" id="mediaSectionHeader">📸 Media &amp; Description</div>
+    <div class="form-group" id="imgFormGroup">
+      <label class="form-label">Property Images<button type="button" class="media-info-btn" aria-label="Image upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'image')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <div class="img-row" id="imgAddControls">
+        <div class="img-btns">
+          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgFileInput').click()">📁 Upload</button>
+          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgCameraInput').click()">📷 Camera</button>
+        </div>
+        <input type="file" id="f-imgFileInput" accept="image/*" multiple style="display:none" onchange="addImagesFromFiles(this)"/>
+        <input type="file" id="f-imgCameraInput" accept="image/*" capture="environment" style="display:none" onchange="addImagesFromFiles(this)"/>
+      </div>
+      <div class="img-thumb-grid" id="fImgGrid"></div>
+      <div class="img-hint" id="fImgHint">No images added yet.</div>
+      <div class="img-hint" id="fImgOrderHint" style="display:none">Drag a photo to reorder — the first photo is the cover image shown on cards.</div>
+    </div>
+    <div class="video-choose-hint" id="videoChooseHint">Add a video by uploading a file <b>or</b> pasting a link. Choose any one.</div>
+    <div class="form-group" id="driveLinkGroup">
+      <label class="form-label">Video Link</label>
+      <input class="form-input" type="text" inputmode="url" id="f-driveLink" />
+    </div>
+    <div class="video-or-divider" id="videoOrDivider" aria-hidden="true"><span>OR</span></div>
     <div class="form-group" id="videoUrlGroup">
-      <label class="form-label">Video Tour (Upload)</label>
+      <label class="form-label">Video Tour<button type="button" class="media-info-btn" aria-label="Video upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'video')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
       <input class="form-input" type="text" inputmode="url" id="f-videoUrl" oninput="updateVideoUploadUI()" />
       <div class="img-row" id="videoUploadRow" style="margin-top:8px">
         <div class="img-btns">
@@ -5956,24 +5928,6 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
       </div>
       <div id="f-videoStatus" style="font-size:12px;color:var(--text-3);margin-top:6px"></div>
       <div id="f-videoPreview" class="f-video-preview" style="display:none"></div>
-    </div>
-    <div class="form-group" id="driveLinkGroup">
-      <label class="form-label">Video Link (Drive / Instagram / YouTube)</label>
-      <input class="form-input" type="text" inputmode="url" id="f-driveLink" />
-    </div>
-    <div class="form-group" id="imgFormGroup">
-      <label class="form-label">Property Images</label>
-      <div class="img-row" id="imgAddControls">
-        <div class="img-btns">
-          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgFileInput').click()">📁 Upload</button>
-          <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgCameraInput').click()">📷 Camera</button>
-        </div>
-        <input type="file" id="f-imgFileInput" accept="image/*" multiple style="display:none" onchange="addImagesFromFiles(this)"/>
-        <input type="file" id="f-imgCameraInput" accept="image/*" capture="environment" style="display:none" onchange="addImagesFromFiles(this)"/>
-      </div>
-      <div class="img-thumb-grid" id="fImgGrid"></div>
-      <div class="img-hint" id="fImgHint">No images added yet.</div>
-      <div class="img-hint" id="fImgOrderHint" style="display:none">Drag a photo to reorder — the first photo is the cover image shown on cards.</div>
     </div>
     <div class="form-group">
       <label class="form-label">Description</label>
@@ -6069,7 +6023,7 @@ function authHeaders(extra){
    Options: title, message, okText, cancelText, variant ('danger'|'info'),
             dateInput { type ('date'|'datetime-local'), min, value, label } -> shows a REQUIRED date field; the promise then
             resolves with the chosen 'YYYY-MM-DD' string (or false if cancelled). */
-function showConfirmModal({ title='Are you sure?', message='This action cannot be undone.', okText='Delete', cancelText='Cancel', variant='danger', dateInput=null } = {}){
+function showConfirmModal({ title='Are you sure?', message='This action cannot be undone.', okText='Delete', cancelText='Cancel', variant='danger', dateInput=null, html=null, hideCancel=false } = {}){
   return new Promise(resolve=>{
     const overlay  = document.getElementById('confirmOverlay');
     const iconEl   = document.getElementById('confirmIcon');
@@ -6091,9 +6045,10 @@ function showConfirmModal({ title='Are you sure?', message='This action cannot b
     const refreshOk = () => { okBtn.disabled = !dateOk(); };
 
     titleEl.textContent = title;
-    msgEl.textContent = message;
+    if (html != null) msgEl.innerHTML = html; else msgEl.textContent = message;
     okBtn.textContent = okText;
     cancelBtn.textContent = cancelText;
+    cancelBtn.style.display = hideCancel ? 'none' : '';
 
     const isInfo = variant === 'info';
     const isSuccess = variant === 'success';
@@ -6104,6 +6059,7 @@ function showConfirmModal({ title='Are you sure?', message='This action cannot b
     function cleanup(result){
       overlay.style.display = 'none';
       dateWrap.style.display = 'none';
+      cancelBtn.style.display = '';
       okBtn.disabled = false;
       dateInp.removeEventListener('input', refreshOk);
       dateInp.removeEventListener('change', refreshOk);
@@ -8764,7 +8720,7 @@ window.setPropOwnersData = async function(props){
 };
 
 window.clearCustFilters = function(){
-  clearFiltersGeneric('bookingTable_wrapper', _custColumnFilters, dataTable, CUST_FILTER_STORAGE_KEY, 'custFilterBadge', 'custFilterCount', 'custClearFiltersBtn');
+  clearFiltersGeneric('bookingTable_wrapper', _custColumnFilters, dataTable, CUST_FILTER_STORAGE_KEY, 'custFilterBadge', 'custFilterCount', 'custClearFiltersBtn');
   renderActMS();
 };
 
@@ -10662,42 +10618,42 @@ window.reviewPayment = async function(id, action){
   } catch(err){ alert('Action failed. Please try again.'); }
 };
 
-/* ── PAYMENTS: multi-select + bulk verify / delete (uses the same per-payment endpoints) ── */
-const _selectedPaymentIds = new Set();
-function _payRows(){ return paymentsTable ? paymentsTable.rows({search:'applied'}).data().toArray() : []; }
-function _payById(id){ return paymentsTable.rows().data().toArray().find(r => r._id === id); }
-window.onPaymentRowCheck = function(cb, id){
-  if(cb.checked) _selectedPaymentIds.add(id); else _selectedPaymentIds.delete(id);
-  syncPaymentSelectionUI();
-};
-window.onPaymentSelectAllChange = function(cb){
-  _payRows().forEach(r => { if(cb.checked) _selectedPaymentIds.add(r._id); else _selectedPaymentIds.delete(r._id); });
-  syncPaymentSelectionUI();
-};
-window.clearPaymentSelection = function(){ _selectedPaymentIds.clear(); syncPaymentSelectionUI(); };
-function syncPaymentSelectionUI(){
-  if(!paymentsTable) return;
-  const rows = _payRows(), live = new Set(rows.map(r => r._id));
-  [..._selectedPaymentIds].forEach(id => { if(!live.has(id)) _selectedPaymentIds.delete(id); }); // dropped by reload/filter
-  document.querySelectorAll('#paymentsTable tbody .pay-row-check').forEach(cb => {
-    const on = _selectedPaymentIds.has(cb.getAttribute('data-id'));
-    cb.checked = on;
-    const tr = cb.closest('tr'); if(tr) tr.classList.toggle('partner-row-selected', on);
-  });
-  const hdr = document.getElementById('paymentSelectAllCheckbox');
-  if(hdr){
-    const n = rows.filter(r => _selectedPaymentIds.has(r._id)).length;
-    hdr.checked = rows.length > 0 && n === rows.length;
-    hdr.indeterminate = n > 0 && n < rows.length;
-  }
-  const n = _selectedPaymentIds.size;
-  const toVerify = [..._selectedPaymentIds].filter(id => { const r = _payById(id); return r && r.status !== 'verified'; }).length;
-  const show = (id, on) => { const el = document.getElementById(id); if(el) el.style.display = on ? 'inline-flex' : 'none'; };
-  show('paySelectedCount', n > 0); show('payDeleteSelectedBtn', n > 0); show('payVerifySelectedBtn', toVerify > 0);
-  document.getElementById('paySelectedNum').textContent = n;
-  document.getElementById('payDeleteCount').textContent = n;
-  document.getElementById('payVerifyCount').textContent = toVerify;
-}
+/* ── PAYMENTS: multi-select + bulk verify / delete (uses the same per-payment endpoints) ── */
+const _selectedPaymentIds = new Set();
+function _payRows(){ return paymentsTable ? paymentsTable.rows({search:'applied'}).data().toArray() : []; }
+function _payById(id){ return paymentsTable.rows().data().toArray().find(r => r._id === id); }
+window.onPaymentRowCheck = function(cb, id){
+  if(cb.checked) _selectedPaymentIds.add(id); else _selectedPaymentIds.delete(id);
+  syncPaymentSelectionUI();
+};
+window.onPaymentSelectAllChange = function(cb){
+  _payRows().forEach(r => { if(cb.checked) _selectedPaymentIds.add(r._id); else _selectedPaymentIds.delete(r._id); });
+  syncPaymentSelectionUI();
+};
+window.clearPaymentSelection = function(){ _selectedPaymentIds.clear(); syncPaymentSelectionUI(); };
+function syncPaymentSelectionUI(){
+  if(!paymentsTable) return;
+  const rows = _payRows(), live = new Set(rows.map(r => r._id));
+  [..._selectedPaymentIds].forEach(id => { if(!live.has(id)) _selectedPaymentIds.delete(id); }); // dropped by reload/filter
+  document.querySelectorAll('#paymentsTable tbody .pay-row-check').forEach(cb => {
+    const on = _selectedPaymentIds.has(cb.getAttribute('data-id'));
+    cb.checked = on;
+    const tr = cb.closest('tr'); if(tr) tr.classList.toggle('partner-row-selected', on);
+  });
+  const hdr = document.getElementById('paymentSelectAllCheckbox');
+  if(hdr){
+    const n = rows.filter(r => _selectedPaymentIds.has(r._id)).length;
+    hdr.checked = rows.length > 0 && n === rows.length;
+    hdr.indeterminate = n > 0 && n < rows.length;
+  }
+  const n = _selectedPaymentIds.size;
+  const toVerify = [..._selectedPaymentIds].filter(id => { const r = _payById(id); return r && r.status !== 'verified'; }).length;
+  const show = (id, on) => { const el = document.getElementById(id); if(el) el.style.display = on ? 'inline-flex' : 'none'; };
+  show('paySelectedCount', n > 0); show('payDeleteSelectedBtn', n > 0); show('payVerifySelectedBtn', toVerify > 0);
+  document.getElementById('paySelectedNum').textContent = n;
+  document.getElementById('payDeleteCount').textContent = n;
+  document.getElementById('payVerifyCount').textContent = toVerify;
+}
 async function _payBulkPost(action, ids, okKey){
   try{
     const res = await fetch(`${BASE}/api/admin/payments/${action}`, { method:'POST', headers: authHeaders({'Content-Type':'application/json'}), body: JSON.stringify({ ids }) });
@@ -10706,38 +10662,38 @@ async function _payBulkPost(action, ids, okKey){
     return { ok: data[okKey] || 0, failed: data.failed || Math.max(0, ids.length - (data[okKey]||0) - (data.skipped||0)) };
   } catch(e){ alert('Action failed. Please try again.'); return { ok:0, failed: ids.length }; }
 }
-window.verifySelectedPayments = async function(){
-  if(blockIfViewOnly('payments')) return;
-  const ids = [..._selectedPaymentIds].filter(id => { const r = _payById(id); return r && r.status !== 'verified'; });
-  if(!ids.length) return;
-  const total = ids.reduce((a, id) => a + Number((_payById(id) || {}).amount || 0), 0);
-  const ok = await showConfirmModal({
-    title: `Verify ${ids.length} payment${ids.length===1?'':'s'}?`,
-    message: `Confirm ₹${total.toLocaleString('en-IN')} was received. Owner contact unlocks for each customer's Single Property Plan listing.`,
-    okText: 'Verify', variant: 'info'
-  });
-  if(!ok) return;
-  const r = await _payBulkPost('bulk-verify', ids, 'verified');
-  _selectedPaymentIds.clear();
-  paymentsTable.ajax.reload(() => syncPaymentSelectionUI(), false);
-  if(r.failed) alert(`${r.ok} verified, ${r.failed} failed.`);
-};
-window.deleteSelectedPayments = async function(){
-  if(blockIfViewOnly('payments')) return;
-  const ids = [..._selectedPaymentIds];
-  if(!ids.length) return;
-  const verifiedSingle = ids.filter(id => { const r = _payById(id); return r && r.status === 'verified' && r.purpose === 'single_property'; }).length;
-  const ok = await showConfirmModal({
-    title: `Delete ${ids.length} payment${ids.length===1?'':'s'}?`,
-    message: 'These payment records will be permanently removed.' + (verifiedSingle ? ` ${verifiedSingle} of them ${verifiedSingle===1?'is':'are'} VERIFIED — deleting also removes the customer unlock for ${verifiedSingle===1?'that property':'those properties'}.` : '')
-  });
-  if(!ok) return;
-  const r = await _payBulkPost('bulk-delete', ids, 'deleted');
-  _selectedPaymentIds.clear();
-  paymentsTable.ajax.reload(() => syncPaymentSelectionUI(), false);
-  if(r.failed) alert(`${r.ok} deleted, ${r.failed} failed.`);
-};
-
+window.verifySelectedPayments = async function(){
+  if(blockIfViewOnly('payments')) return;
+  const ids = [..._selectedPaymentIds].filter(id => { const r = _payById(id); return r && r.status !== 'verified'; });
+  if(!ids.length) return;
+  const total = ids.reduce((a, id) => a + Number((_payById(id) || {}).amount || 0), 0);
+  const ok = await showConfirmModal({
+    title: `Verify ${ids.length} payment${ids.length===1?'':'s'}?`,
+    message: `Confirm ₹${total.toLocaleString('en-IN')} was received. Owner contact unlocks for each customer's Single Property Plan listing.`,
+    okText: 'Verify', variant: 'info'
+  });
+  if(!ok) return;
+  const r = await _payBulkPost('bulk-verify', ids, 'verified');
+  _selectedPaymentIds.clear();
+  paymentsTable.ajax.reload(() => syncPaymentSelectionUI(), false);
+  if(r.failed) alert(`${r.ok} verified, ${r.failed} failed.`);
+};
+window.deleteSelectedPayments = async function(){
+  if(blockIfViewOnly('payments')) return;
+  const ids = [..._selectedPaymentIds];
+  if(!ids.length) return;
+  const verifiedSingle = ids.filter(id => { const r = _payById(id); return r && r.status === 'verified' && r.purpose === 'single_property'; }).length;
+  const ok = await showConfirmModal({
+    title: `Delete ${ids.length} payment${ids.length===1?'':'s'}?`,
+    message: 'These payment records will be permanently removed.' + (verifiedSingle ? ` ${verifiedSingle} of them ${verifiedSingle===1?'is':'are'} VERIFIED — deleting also removes the customer unlock for ${verifiedSingle===1?'that property':'those properties'}.` : '')
+  });
+  if(!ok) return;
+  const r = await _payBulkPost('bulk-delete', ids, 'deleted');
+  _selectedPaymentIds.clear();
+  paymentsTable.ajax.reload(() => syncPaymentSelectionUI(), false);
+  if(r.failed) alert(`${r.ok} deleted, ${r.failed} failed.`);
+};
+
 window.deletePayment = async function(id){
   if(blockIfViewOnly('payments')) return;
   const row = paymentsTable.rows().data().toArray().find(r => r._id === id) || {};
@@ -16257,7 +16213,7 @@ const PROP_FILTER_STORAGE_KEY = 'rip_admin_propFilters';
 loadFilterState(PROP_FILTER_STORAGE_KEY, _propColumnFilters);
 
 window.clearPropFilters = function(){
-  clearFiltersGeneric('propertyTable_wrapper', _propColumnFilters, propTable, PROP_FILTER_STORAGE_KEY, 'propFilterBadge', 'propFilterCount', 'propClearFiltersBtn');
+  clearFiltersGeneric('propertyTable_wrapper', _propColumnFilters, propTable, PROP_FILTER_STORAGE_KEY, 'propFilterBadge', 'propFilterCount', 'propClearFiltersBtn');
   renderActMS();
 };
 
@@ -18604,7 +18560,7 @@ function resetListingForm() {
   if (noticePg) noticePg.value = '15 Days';
   const leaseDurRent = document.getElementById('f-leaseDuration');
   const leaseDurLease = document.getElementById('f-leaseDurationVal');
-  if (leaseDurRent) leaseDurRent.value = '12 Months';
+  if (leaseDurRent) leaseDurRent.value = '11 Months';
   if (leaseDurLease) leaseDurLease.value = '2 Years';
   const cityField = document.getElementById('f-city');
   if (cityField) cityField.value = 'Bangalore';
@@ -18624,10 +18580,27 @@ function resetListingForm() {
   const waterReset = document.getElementById('f-waterCharge');
   if (elecReset) elecReset.disabled = false;
   if (waterReset) waterReset.disabled = false;
+  _depositManual = false; // fresh form: Security Deposit follows Monthly Rent x 2 again
+  _utilManual = false;    // ...and Electricity / Water follow Maintenance again
+  // Pricing defaults for a brand-new rent listing (still fully editable): Maintenance 0, Escalation 5%,
+  // Electricity and Water "Separate". Edit/clone re-fill these from the saved listing in applyImportedProperty().
+  const maintDef = document.getElementById('f-maintenance');
+  const escDef = document.getElementById('f-escalation');
+  if (maintDef) maintDef.value = '0';
+  if (escDef) escDef.value = '5';
+  if (elecReset) elecReset.value = 'Separate';
+  if (waterReset) waterReset.value = 'Separate';
+  const areaTypeDef = document.getElementById('f-areaType'); // Area Type (Sell form) starts on Carpet Area
+  if (areaTypeDef) areaTypeDef.value = 'Carpet Area';
+  const toiletDef = document.getElementById('f-toiletType'), pgToiletDef = document.getElementById('f-pgToiletType'); // Toilet Type starts on Western
+  if (toiletDef) toiletDef.value = 'Western';
+  if (pgToiletDef) pgToiletDef.value = 'Western';
   document.querySelectorAll('#addModal input[type="checkbox"]').forEach(el => { el.checked = false; });
-  // New listing: "Owner staying in same building?" defaults to Yes, as on index.html.
+  // Brand-new listing: "Owner Lives Here?" defaults to No and Contact Time to Any (both still changeable).
   const sameAddrChk = document.getElementById('f-sameAsBuildingAddress');
-  if (sameAddrChk) sameAddrChk.value = 'Yes';
+  if (sameAddrChk) sameAddrChk.value = 'No';
+  const contactTimeDef = document.getElementById('f-contactTime');
+  if (contactTimeDef) contactTimeDef.value = 'Any';
   amClearAll();
   if (typeof renderTenantSelected === 'function') renderTenantSelected();
   if (typeof renderOverlookingSelected === 'function') renderOverlookingSelected();
@@ -18641,6 +18614,7 @@ function resetListingForm() {
   if (importStatus) importStatus.textContent = '';
   fImages = [];
   renderFImages();
+  if (typeof updateVideoUploadUI === 'function') updateVideoUploadUI();
   resetFieldVisibility();
 }
 function resetFieldVisibility() {
@@ -19046,12 +19020,13 @@ function applyImportedProperty(p) {
   } else {
     sv('f-rent', price.rent);
     if (isPG) sv('f-pgDeposit', price.deposit);
-    else if (!isShortStay) sv('f-deposit', price.deposit);
+    else if (!isShortStay) { sv('f-deposit', price.deposit); _depositManual = price.deposit != null && price.deposit !== ''; } // keep the saved deposit when the rent is edited
     sv('f-maintenance', price.maintenance);
     if (price.rentIncrease) sv('f-escalation', parseFloat(price.rentIncrease));
     sv('f-electricityIncluded', price.electricity);
     sv('f-waterCharge', price.water);
     sv('f-negotiable', (price.negotiable || '').toLowerCase() === 'yes' ? 'yes' : (price.negotiable || '').toLowerCase() === 'no' ? 'no' : '');
+    _utilManual = true; // keep the saved Electricity / Water whatever the maintenance is
     onMaintenanceChange();
   }
   { const _bm = { '50% of rent': '1/2 Month', '100% of rent': '1 Month', '15 Days rent': '1/2 Month', 'Half Month': '1/2 Month', '1 Month rent': '1 Month' };
@@ -19598,10 +19573,10 @@ function onFTypeChange(val) {
   if (maxPersonsGroup) maxPersonsGroup.style.display = isSell ? 'none' : '';
   const lbl = document.getElementById('f-rentLabel');
   if (lbl) lbl.innerHTML = (val === 'For Rent' || val === 'Rent') ? 'Monthly Rent <span style="color:var(--brand)">*</span>'
-    : isLease ? 'Token rent (₹) <span style="color:var(--brand)">*</span>'
-    : isShortStay ? 'Per day rate (₹) <span style="color:var(--brand)">*</span>'
-    : isSell ? 'Expected price (₹) <span style="color:var(--brand)">*</span>'
-    : 'Monthly charge (₹) <span style="color:var(--brand)">*</span>';
+    : isLease ? 'Token Rent <span style="color:var(--brand)">*</span>'
+    : isShortStay ? 'Per Day Rate <span style="color:var(--brand)">*</span>'
+    : isSell ? 'Expected Price <span style="color:var(--brand)">*</span>'
+    : 'Monthly Charge <span style="color:var(--brand)">*</span>';
   // Area-type clarifier and the auto price-per-sqft nudge only make sense
   // once there's a sale price and an area to divide it by.
   const areaTypeWrap = document.getElementById('f-areaTypeWrap');
@@ -19635,9 +19610,55 @@ function formatFloorOrdinal(el) {
   }
   el.value = n + suffix;
 }
+/* Security Deposit auto-fill: typing the Monthly Rent fills the deposit with 2 months' rent (rent x 2).
+   The deposit stays fully editable — once the user types their own deposit it is left alone (clearing it
+   re-enables the auto-fill). Edit / clone loads keep their saved deposit. Rent listings only. */
+let _depositManual = false;
+function autoFillDepositFromRent() {
+  if (_depositManual) return;
+  const dep = document.getElementById('f-deposit'), wrap = document.getElementById('f-depositWrap'), pricing = document.getElementById('addPricingSection');
+  if (!dep || !wrap || wrap.style.display === 'none' || (pricing && pricing.style.display === 'none')) return; // not shown for Lease / PG / Short Stay / Sell
+  const rent = parseFloat(document.getElementById('f-rent').value);
+  dep.value = rent > 0 ? String(Math.min(Math.round(rent * 2), 9999999)) : '';
+}
+function onDepositManualInput() {
+  const dep = document.getElementById('f-deposit');
+  _depositManual = !!(dep && dep.value.trim() !== '');
+}
+/* Maintenance > 0 means utilities are covered: Electricity and Water switch to "Included"; at 0 / blank they go back
+   to "Separate". Both stay editable — once the user picks Electricity or Water themselves, maintenance no longer
+   changes them. Edit / clone loads keep their saved values. */
+let _utilManual = false;
 function onMaintenanceChange() {
-  // Electricity and water charges are independent of maintenance — the
-  // user picks these themselves regardless of what's entered here.
+  if (_utilManual) return;
+  const m = parseFloat((document.getElementById('f-maintenance') || {}).value);
+  const elec = document.getElementById('f-electricityIncluded'), water = document.getElementById('f-waterCharge');
+  const v = m > 0 ? 'Included' : 'Separate';
+  if (elec) elec.value = v;
+  if (water) water.value = v;
+}
+function onUtilityManualChange() { _utilManual = true; }
+const LISTING_IMAGE_MAX_MB = 8; // keep in sync with the image upload limit in server.js
+/* "i" icon beside the Video / Image labels: opens the shared popup with the accepted formats and size limits. */
+function toggleMediaInfo(ev, kind) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  const isVideo = kind === 'video';
+  const rows = isVideo
+    ? [['Formats', 'MP4, WebM, MOV, OGG (MP4 works best)'],
+       ['Max size', LISTING_VIDEO_MAX_MB + ' MB per video'],
+       ['Limit', 'One video per listing'],
+       ['Tip', 'Use Record or upload from your gallery. Keep it short so it uploads quickly.']]
+    : [['Formats', 'JPG, PNG, WebP, GIF, HEIC / HEIF'],
+       ['Max size', LISTING_IMAGE_MAX_MB + ' MB per photo'],
+       ['Limit', 'Add as many photos as you need'],
+       ['Tip', 'The first photo is the cover shown on cards. Drag photos to reorder.']];
+  showConfirmModal({
+    title: isVideo ? 'Video requirements' : 'Photo requirements',
+    html: '<ul class="mi-rows">' + rows.map(r => '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>').join('') + '</ul>',
+    okText: 'Got it',
+    hideCancel: true,
+    variant: 'info'
+  });
 }
 // Pulls a 6-digit Indian pincode out of a free-text address string, e.g.
 // "...Koramangala, Bengaluru, Karnataka 560034, India" -> "560034".
@@ -22040,4 +22061,4 @@ markRequiredLabels();
 
 </script>
 </body>
-</html>
+</html>
