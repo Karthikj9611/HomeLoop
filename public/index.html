@@ -3710,6 +3710,18 @@ main.tab-explore .empty-state{display:none !important}
 #addModalBox.view-mode .add-modal-header > .view-hdr-actions{display:grid !important;grid-template-columns:repeat(4,minmax(92px,auto));gap:8px;justify-content:end;align-items:center;flex:1 1 auto;min-width:0}
 #addModalBox.view-mode .view-hdr-actions .view-hdr-act{width:100%;justify-content:center;padding:0 10px;box-sizing:border-box}
 #addModalBox.view-mode .view-hdr-actions .view-share-hdr{justify-self:center}
+/* Non-agent accounts (few buttons): ID + locality on the left, Clone / Edit / X together in ONE row on the right. */
+@media (min-width:641px){
+  #addModalBox.view-mode.hdr-few .add-modal-header > .view-hdr-actions{display:flex !important;flex-wrap:nowrap;justify-content:flex-end;gap:8px}
+  #addModalBox.view-mode.hdr-few .view-hdr-actions .view-hdr-act{width:auto;min-width:92px}
+}
+@media (max-width:640px){
+  /* Mobile, non-agents: same single row — ID + locality left, Clone / Edit / X right. */
+  #addModalBox.view-mode.hdr-few .add-modal-header{flex-wrap:nowrap !important;row-gap:0}
+  #addModalBox.view-mode.hdr-few .add-modal-header > div:first-child{order:0;flex:1 1 auto;max-width:none;min-width:0}
+  #addModalBox.view-mode.hdr-few .add-modal-header > .view-hdr-actions{order:1;flex:0 0 auto;justify-content:flex-end}
+  #addModalBox.view-mode.hdr-few .add-modal-header > .modal-close{order:2;margin-left:0}
+}
 @media (max-width:640px){
   /* Mobile: row 1 = all action icons left→right + the X on the same row; row 2 = property ID + locality (same size, one line). */
   #addModalBox.view-mode .add-modal-header{flex-wrap:wrap !important;align-items:center;row-gap:10px}
@@ -4420,6 +4432,9 @@ main.tab-explore .empty-state{display:none !important}
 /* Booked toggle icon button — same on/off convention as the other mini
    action icons, just flips to red once the listing is marked booked. */
 .profile-mini-icon-btn.booked-active{border-color:#e04444;background:#fdecec}
+.profile-mini-icon-btn.has-label,.pm-compact .profile-mini-icon-btn.has-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;padding:0 14px}
+.pm-bk-label{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap}
+.profile-mini-icon-btn.booked-active .pm-bk-label{color:#e04444}
 .profile-mini-icon-btn.booked-active svg{stroke:#e04444}
 /* Owner-only WhatsApp share button — filled icon, brand green, matching the
    other WhatsApp touchpoints (.prop-qa-whatsapp / .prop-action-whatsapp) */
@@ -15867,7 +15882,10 @@ function openDetailReal(id) {
   // (not for owner accounts — they never see the owner-number rows).
   // Applies to every listing type (Broker-listed included).
   const _hideAgent = isAgentViewer() || ownerPublicCallOn(p) || (!viewerIsOwner && (_mainShow || _altShow || _careShow));
-  callBtn.style.display = (_hideAgent || HIDE_AGENT_CALL_BTN) ? 'none' : '';
+  // Public call OFF (no public owner number for this viewer on this listing): everyone except agents
+  // (guests, tenants, owner / PG / broker / builder accounts) gets only the WhatsApp (Coordinator) button.
+  const _publicCallOff = !isAgentViewer() && !(isOwnerViewer() ? ownerPublicCallOn(p) : (_mainShow || _altShow || _careShow || !!p.contactNeedsLogin));
+  callBtn.style.display = (_hideAgent || HIDE_AGENT_CALL_BTN || _publicCallOff) ? 'none' : '';
   whatsappBtn.style.display = _hideAgent ? 'none' : '';
   if (_hideAgent) actionsRow2.style.display = 'none';
   // Shortlist + Schedule visit are hidden by default (flag below) — buttons stay in the markup.
@@ -15902,9 +15920,9 @@ function openDetailReal(id) {
     `${p.propertyId} - ${pTypeLabel(p)} - ${(p.location && p.location.area) || ''}`.trim().replace(/ - $/, ''));
   const _isMine = isAgentUser() || (typeof MY_LISTINGS_CACHE !== 'undefined' && MY_LISTINGS_CACHE.some(x => x.id === p.id)); // agents (HomeLoop employees) can edit / clone ANY listing
   document.getElementById('viewCloneBtn').style.display = _isMine ? 'inline-flex' : 'none';
-  document.getElementById('viewEditBtn').style.display  = isAgentUser() ? 'inline-flex' : 'none'; // only agents can edit
+  document.getElementById('viewEditBtn').style.display  = _isMine ? 'inline-flex' : 'none'; // agents edit directly; owner / broker / PG / builder see Edit on their own listings but get the "contact 9035205230" popup
   document.getElementById('viewCloneBtn').onclick = () => manageListingFromView(p.id, p.propertyId, 'clone');
-  document.getElementById('viewEditBtn').onclick  = () => manageListingFromView(p.id, p.propertyId, 'edit');
+  document.getElementById('viewEditBtn').onclick  = () => isAgentUser() ? manageListingFromView(p.id, p.propertyId, 'edit') : openEditRestrictedModal('listing', p.propertyId);
   { // Agents (HomeLoop employees) can mark ANY listing booked / available again straight from the view
     const _bb = document.getElementById('viewBookedBtn');
     _bb.style.display = isAgentUser() ? 'inline-flex' : 'none';
@@ -15947,6 +15965,7 @@ function openDetailReal(id) {
   if (clearBtn) clearBtn.style.display = 'none';
 
   document.getElementById('addModalBox').classList.add('view-mode');
+  document.getElementById('addModalBox').classList.toggle('hdr-few', !isAgentUser());
   document.getElementById('addModal').classList.add('view-mode');
   _viewOverProfile = document.getElementById('profileModal').classList.contains('open');
   const _laOv = document.getElementById('listingActionsOverlay');
@@ -17243,9 +17262,8 @@ function cardWhatsAppBadgeHTML(p) {
   // No public owner number on this listing: everyone (logged in or not) gets a WhatsApp icon that opens the agent (Coordinator) chat.
   if (!cardCallOn(p)) {
     if (!p || isBookedProp(p) || isAgentViewer() || isOwnerViewer()) return '';
-    // Same for everyone: Call the agent (Coordinator) + WhatsApp the agent.
-    return `<div class="prop-icon-badge prop-icon-call" onclick="event.stopPropagation();openCall('${p.id}')" aria-label="Call the agent" title="Call the agent">${_ICON_CALL}</div>`
-         + `<div class="prop-icon-badge prop-icon-wa" onclick="event.stopPropagation();openWhatsApp('${p.id}')" aria-label="WhatsApp the agent" title="WhatsApp the agent">${_ICON_WA}</div>`;
+    // Public call OFF: WhatsApp the agent (Coordinator) only — no call icon.
+    return `<div class="prop-icon-badge prop-icon-wa" onclick="event.stopPropagation();openWhatsApp('${p.id}')" aria-label="WhatsApp the agent" title="WhatsApp the agent">${_ICON_WA}</div>`;
   }
   return `<div class="prop-icon-badge prop-icon-wa" onclick="event.stopPropagation();openCardWhatsApp('${p.id}')" aria-label="WhatsApp the owner" title="WhatsApp the owner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></div>`;
 }
@@ -18963,8 +18981,9 @@ function myListingCardHtml(p, _opt) {
         <button class="profile-mini-icon-btn pm-hide" title="Edit" onclick="event.stopPropagation();editMyListing('${p.id}', '${esc(p.propertyId||'')}')">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="profile-mini-icon-btn${p.booked ? ' booked-active' : ''}" title="${p.booked ? 'Mark as available' : 'Mark as booked'}" onclick="event.stopPropagation();confirmToggleBooked('${p.id}', this)">
+        <button class="profile-mini-icon-btn${p.booked ? ' booked-active' : ''}${isAgentUser() ? '' : ' has-label'}" title="${p.booked ? 'Mark as available' : 'Mark as booked'}" onclick="event.stopPropagation();confirmToggleBooked('${p.id}', this)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          ${isAgentUser() ? '' : `<span class="pm-bk-label">${p.booked ? 'Mark Available' : 'Mark Booked'}</span>`}
         </button>
       </div>`}
     </div></div>`;
