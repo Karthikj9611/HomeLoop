@@ -3254,6 +3254,46 @@ app.patch('/api/user/listings/:id/verified', listingWriteLimiter, requireUser, r
   }
 });
 
+// ── Agent: promote / un-promote ANY listing, and set its Promoted Priority, from the property view ──
+// Same effect as the admin panel's PATCH /api/properties/:id/promoted and /promoted-priority,
+// open to AGENT accounts only (requireAgent). Un-promoting clears the priority position.
+app.patch('/api/user/listings/:id/promoted', listingWriteLimiter, requireUser, requireAgent, async (req, res) => {
+  try {
+    const { promoted } = req.body || {};
+    if (typeof promoted !== 'boolean') {
+      return res.status(400).json({ message: 'promoted must be a boolean' });
+    }
+    const prop = await updateListingById(req.params.id, promoted ? { promoted } : { promoted, promotedPriority: 0 }, { new: true });
+    if (!prop) return res.status(404).json({ message: 'Listing not found' });
+    res.json({ message: 'Promoted status updated', promoted: !!prop.promoted, promotedPriority: prop.promotedPriority != null ? prop.promotedPriority : 0 });
+  } catch (err) {
+    console.error('PATCH /api/user/listings/:id/promoted error:', err);
+    res.status(500).json({ message: 'Error updating promoted status' });
+  }
+});
+
+app.patch('/api/user/listings/:id/promoted-priority', listingWriteLimiter, requireUser, requireAgent, async (req, res) => {
+  try {
+    const { promotedPriority } = req.body || {};
+    if (typeof promotedPriority !== 'number' || !Number.isInteger(promotedPriority) || promotedPriority < 0) {
+      return res.status(400).json({ message: 'Priority must be a whole number, 0 or higher (0 = unranked, 1 = first place)' });
+    }
+    // Two promoted listings can't share a position (0 = unranked is exempt).
+    if (promotedPriority > 0) {
+      const clashes = await Promise.all(LISTING_MODEL_LIST.map(M =>
+        M.findOne({ promoted: true, promotedPriority, _id: { $ne: req.params.id } }).select('propertyId').lean()));
+      const clash = clashes.find(Boolean);
+      if (clash) return res.status(409).json({ message: `Position ${promotedPriority} is already used by ${clash.propertyId || 'another listing'}. Choose a different position.` });
+    }
+    const prop = await updateListingById(req.params.id, { promotedPriority }, { new: true });
+    if (!prop) return res.status(404).json({ message: 'Listing not found' });
+    res.json({ message: 'Promoted position updated', promotedPriority: prop.promotedPriority });
+  } catch (err) {
+    console.error('PATCH /api/user/listings/:id/promoted-priority error:', err);
+    res.status(500).json({ message: 'Error updating promoted position' });
+  }
+});
+
 // Deleting listings is disabled for every user account (owner, broker, agent, builder).
 // Only the admin panel (admin.js) can remove a listing.
 app.delete('/api/user/listings/:id', requireUser, (req, res) => {

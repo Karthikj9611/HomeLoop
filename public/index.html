@@ -3688,10 +3688,31 @@ main.tab-explore .empty-state{display:none !important}
 .view-hdr-act:hover{border-color:var(--brand);color:var(--brand)}
 .view-hdr-act.booked-active{border-color:#e04444;background:#fdecec;color:#e04444}
 .view-hdr-act.verified-active{border-color:#1a9d55;background:#e8faef;color:#1a9d55}
+.view-hdr-act.promoted-active{border-color:#e8a317;background:#fff6dc;color:#b97800}
+.view-hdr-act.promoted-active svg{fill:currentColor}
+/* Property view header: the action buttons wrap onto extra lines when there is no room, and the X stays pinned on the right. */
+#addModal .add-modal-header{gap:10px}
+#addModal .add-modal-header > .view-hdr-actions{flex:1 1 auto;min-width:0;justify-content:flex-end;flex-wrap:wrap;row-gap:8px}
+#addModal .add-modal-header > div:first-child{flex:0 0 auto;max-width:42%}
+#addModal .add-modal-header > .modal-close{flex:0 0 auto}
 .view-hdr-act.view-hdr-wa{border-color:#bfe8cf;color:#1ebe5a}
 .view-hdr-act.view-hdr-wa:hover{background:#e8faef;border-color:#25D366;color:#1ebe5a}
 .view-hdr-act.view-hdr-wa svg{fill:currentColor;stroke:none}
 @media (max-width:640px){.view-hdr-act{padding:0;width:34px;height:34px;justify-content:center}.view-hdr-act span{display:none}.view-hdr-act svg{width:16px;height:16px}}
+/* Property view header actions: tidy equal-size grid (desktop = 4 per row, labelled pills), right-aligned next to the X. */
+#addModalBox.view-mode .add-modal-header > .view-hdr-actions{display:grid !important;grid-template-columns:repeat(4,minmax(92px,auto));gap:8px;justify-content:end;align-items:center;flex:1 1 auto;min-width:0}
+#addModalBox.view-mode .view-hdr-actions .view-hdr-act{width:100%;justify-content:center;padding:0 10px;box-sizing:border-box}
+#addModalBox.view-mode .view-hdr-actions .view-share-hdr{justify-self:center}
+@media (max-width:640px){
+  /* Mobile: row 1 = all action icons left→right + the X on the same row; row 2 = property ID + locality (same size, one line). */
+  #addModalBox.view-mode .add-modal-header{flex-wrap:wrap !important;align-items:center;row-gap:10px}
+  #addModalBox.view-mode .add-modal-header > .view-hdr-actions{order:1;display:flex !important;flex:1 1 0;flex-wrap:nowrap;justify-content:flex-start;gap:6px;min-width:0}
+  #addModalBox.view-mode .add-modal-header > .modal-close{order:2;margin-left:auto}
+  #addModalBox.view-mode .add-modal-header > div:first-child{order:3;flex:0 0 100%;max-width:100%;display:flex;align-items:center;flex-wrap:nowrap;column-gap:10px;min-width:0}
+  #addModalBox.view-mode #addModalTitleText,#addModalBox.view-mode #addModalSubtitleText{font-size:16px !important;line-height:1.2 !important;margin:0 !important;font-weight:700 !important;white-space:nowrap}
+  #addModalBox.view-mode #addModalSubtitleText{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #addModalBox.view-mode .view-hdr-actions .view-hdr-act{width:34px;height:34px;padding:0;flex:0 1 34px;min-width:26px}
+}
 #scheduleModal{z-index:360}
 #paymentModal{z-index:361}
 /* The login/sign-up prompt can now pop up over a property's photo zoom
@@ -7957,18 +7978,20 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
         <div class="add-modal-title" style="color:#fff" id="addModalTitleText">List your property</div>
         <div style="color:#fff;font-size:12px;font-weight:600;margin-top:2px;display:none" id="addModalSubtitleText"></div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px">
+      <div class="view-hdr-actions" style="display:flex;align-items:center;gap:10px">
       <button type="button" id="viewShareHeaderBtn" class="view-share-hdr" aria-label="Share" title="Share" style="display:none"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>
       <button type="button" id="viewCloneBtn" class="view-hdr-act" title="Clone - start a new listing pre-filled with these details" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Clone</span></button>
       <button type="button" id="viewEditBtn" class="view-hdr-act" title="Edit this listing" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Edit</span></button>
       <button type="button" id="viewVerifyBtn" class="view-hdr-act" title="Verify this listing" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Verify</span></button>
       <button type="button" id="viewOwnerWaBtn" class="view-hdr-act view-hdr-wa" title="Message owner on WhatsApp" style="display:none"><span id="viewOwnerWaIcon" style="display:inline-flex"></span><span>Owner</span></button>
+      <button type="button" id="viewPromoteBtn" class="view-hdr-act" title="Promote this listing" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/></svg><span>Promote</span></button>
+      <button type="button" id="viewPriorityBtn" class="view-hdr-act" title="Set promoted priority" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg><span>Priority</span></button>
       <button type="button" id="viewBookedBtn" class="view-hdr-act" title="Mark as booked" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Booked</span></button>
       <button type="button" id="clearFormBtn" onclick="confirmClearAddModalDraft()" style="background:transparent;border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:16px;padding:0 12px;height:32px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">Clear form</button>
+      </div>
       <button class="modal-close" style="position:static;background:var(--brand);border:none;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:background .15s,transform .15s" onmouseover="this.style.background='var(--brand-hover)';this.style.transform='scale(1.06)'" onmouseout="this.style.background='var(--brand)';this.style.transform='scale(1)'" onclick="closeAddModal()" aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true" stroke="#fff" style="width:16px;height:16px;stroke-width:2.6;stroke:#fff !important"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
-      </div>
     </div>
 
     <div style="overflow-y:auto;padding:20px 28px 28px;flex:1" id="addModalScrollBody">
@@ -11484,7 +11507,7 @@ function renderCards() {
     (propertyListedAt(b) - propertyListedAt(a));
 
   // Brokers tab: promoted broker listings go in the Promoted strip (one horizontal line) only.
-  const promoted = (currentTab === 'Promoted' || currentTab === 'Upcoming') ? [] : list.filter(p => p.promoted && !(currentTab === 'Rent' && isUpcomingRent(p))).sort(byPromotedPriority);
+  const promoted = []; // Promoted strip exists ONLY on the Promoted tab (filled below); other tabs show promoted listings in their normal type section.
   // On a single-type tab (Rent/Lease/PG/ShortStay), `list` is already
   // scoped to just that type, so the "promoted" and typed buckets below
   // would otherwise be drawing from the exact same set — showing every
@@ -11492,7 +11515,7 @@ function renderCards() {
   // All, `list` spans multiple types and showing a promoted
   // property in both the highlights section and its type section is
   // intentional (that's what makes that view comprehensive).
-  const dedupe = ['Rent', 'Lease', 'PG', 'ShortStay', 'Sell', 'Broker', 'Builder', 'Maintenance'].includes(currentTab);
+  const dedupe = false; // a promoted listing stays in its own tab's list AND also shows in the Promoted strip / Promoted tab
   const groups = {
     promoted,
     rent:      list.filter(p => (!dedupe || !p.promoted) && sectionKeyFor(p) === 'rent' && !(upcomingActive() && isUpcomingRent(p))),
@@ -11743,8 +11766,8 @@ function paginationHTML(section, page, total) {
 
 function sectionItems(section) {
   const list = getFiltered();
-  if (section === 'promoted') return currentTab === 'Upcoming' ? [] : list.filter(p => p.promoted && !(currentTab === 'Rent' && isUpcomingRent(p)));
-  const dedupe = ['Rent', 'Lease', 'PG', 'ShortStay', 'Sell', 'Broker', 'Builder', 'Maintenance'].includes(currentTab);
+  if (section === 'promoted') return currentTab === 'Promoted' ? list.filter(p => p.promoted) : [];
+  const dedupe = false; // a promoted listing stays in its own tab's list AND also shows in the Promoted strip / Promoted tab
   if (section === 'upcoming') return upcomingActive() ? list.filter(p => sectionKeyFor(p) === 'rent' && isUpcomingRent(p)) : [];
   if (section === 'rent' && upcomingActive()) return list.filter(p => (!dedupe || !p.promoted) && sectionKeyFor(p) === 'rent' && !isUpcomingRent(p));
   return list.filter(p => (!dedupe || !p.promoted) && sectionKeyFor(p) === section);
@@ -12707,10 +12730,11 @@ function pTypeLabel(p) {
    recently-viewed, shortlist panel) stays in sync. */
 function matchesTab(p, tab) {
   // Broker (Agent) listings live ONLY in the Agents tab — hidden from Explore/All, Rent, Lease, PG, Sell, etc.
-  // EXCEPT when promoted: a promoted Agent listing appears everywhere promoted listings do (Promoted tab, All, and its type tab).
-  if (tab !== 'Broker' && p.basic?.listedBy === 'Broker' && !p.promoted) return false;
+  // EXCEPT when promoted: a promoted Agent listing shows ONLY in the Agents tab, the Promoted tab and All — never in Rent/Lease/PG/etc.
+  const _promoAny = tab === 'Promoted' || tab === 'All';
+  if (tab !== 'Broker' && p.basic?.listedBy === 'Broker' && !(p.promoted && _promoAny)) return false;
   // Builder listings are always Sell: they live ONLY in the Sell tab (the old Managed By tab was replaced by Sell).
-  if (tab !== 'Sell' && p.basic?.listedBy === 'Builder') return false;
+  if (tab !== 'Sell' && p.basic?.listedBy === 'Builder' && !(p.promoted && _promoAny)) return false;
   if (tab === 'All') return true;
   if (tab === 'Promoted') return !!p.promoted;
   if (tab === 'Verified') return !!p.verified;
@@ -15888,6 +15912,13 @@ function openDetailReal(id) {
     _bb.classList.toggle('booked-active', _isB);
     _bb.onclick = () => markBookedFromView(p.id, p.propertyId, _isB);
   }
+  { // Agents: promote / un-promote the listing and set its Promoted Priority (same as the admin panel)
+    const _pb = document.getElementById('viewPromoteBtn'), _prb = document.getElementById('viewPriorityBtn');
+    const _show = isAgentUser() && !isBookedProp(p);
+    _pb.style.display = _show ? 'inline-flex' : 'none';
+    _prb.style.display = (_show && p.promoted) ? 'inline-flex' : 'none';
+    if (_show) syncPromoteButtons(p);
+  }
   { // Agents: verify / unverify the listing, and WhatsApp the owner a "your property" message
     const _vb = document.getElementById('viewVerifyBtn');
     const _wb = document.getElementById('viewOwnerWaBtn');
@@ -16370,6 +16401,112 @@ function manageListingFromView(id, propertyLabel, kind) {
   });
 }
 /* Agents: verify / unverify a listing directly from the property view. */
+/* Agents: Promote / Priority buttons in the property view header. */
+function syncPromoteButtons(p) {
+  const pb = document.getElementById('viewPromoteBtn'), prb = document.getElementById('viewPriorityBtn');
+  if (!pb || !prb || !p) return;
+  const on = !!p.promoted;
+  pb.querySelector('span').textContent = on ? 'Promoted' : 'Promote';
+  pb.title = on ? 'Promoted \u2014 tap to remove promotion' : 'Promote this listing';
+  pb.classList.toggle('promoted-active', on);
+  pb.onclick = () => togglePromotedFromView(p.id, p.propertyId);
+  prb.style.display = on ? 'inline-flex' : 'none';
+  prb.querySelector('span').textContent = p.promotedPriority > 0 ? 'Priority ' + p.promotedPriority : 'Priority';
+  prb.onclick = () => setPromotedPriorityFromView(p.id, p.propertyId);
+}
+// Updates every cached copy of the listing and the "Promoted" row in Basic Information.
+function applyPromotedChange(id, promoted, priority) {
+  const apply = x => { if (x) { x.promoted = promoted; x.promotedPriority = priority; } };
+  apply(PROPERTIES.find(x => x.id === id)); apply(BOOKED_PROPERTIES.find(x => x.id === id));
+  apply((typeof MY_LISTINGS_CACHE !== 'undefined') && MY_LISTINGS_CACHE.find(x => x.id === id));
+  const p = PROPERTIES.find(x => x.id === id) || BOOKED_PROPERTIES.find(x => x.id === id);
+  if (p) syncPromoteButtons(p);
+  document.querySelectorAll('#addModalScrollBody .detail-row-label').forEach(td => {
+    if (td.textContent.trim().toLowerCase() === 'promoted' && td.nextElementSibling) {
+      td.nextElementSibling.textContent = promoted ? 'Yes' + (priority > 0 ? ' (priority ' + priority + ')' : '') : 'No';
+    }
+  });
+  try { renderCards(); } catch (_) {}
+  if (document.getElementById('profileModal').classList.contains('open')) { try { renderMyListings(); } catch (_) {} }
+}
+async function togglePromotedFromView(id, propertyLabel) {
+  if (!isAgentUser()) return;
+  const p = PROPERTIES.find(x => x.id === id) || BOOKED_PROPERTIES.find(x => x.id === id);
+  const isOn = !!(p && p.promoted);
+  const label = propertyLabel || 'this listing';
+  const ok = await showConfirmDialog(isOn
+    ? { title: 'Remove promotion?', message: `${label} will no longer show in the Promoted section. Its priority position is cleared.`, okText: 'Remove', cancelText: 'Cancel', variant: 'danger' }
+    : { title: 'Promote this listing?', message: `${label} will show in the Promoted section, and stay in its own tab too.`, okText: 'Promote', cancelText: 'Cancel', variant: 'info' });
+  if (!ok) return;
+  const btn = document.getElementById('viewPromoteBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`/api/user/listings/${id}/promoted`, {
+      method: 'PATCH',
+      headers: userAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ promoted: !isOn })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { showToast(data.message || 'Could not update promoted status.', 'warning'); return; }
+    const now = typeof data.promoted === 'boolean' ? data.promoted : !isOn;
+    applyPromotedChange(id, now, now ? (data.promotedPriority || 0) : 0);
+    showToast(now ? `${label} promoted. Tap Priority to set its position.` : `${label} is no longer promoted`, 'success');
+  } catch (err) {
+    showToast('Could not connect to server.', 'warning');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+// Small centered box asking for the priority number (1 = first place, 0 = unranked / last).
+function setPromotedPriorityFromView(id, propertyLabel) {
+  if (!isAgentUser()) return;
+  const p = PROPERTIES.find(x => x.id === id) || BOOKED_PROPERTIES.find(x => x.id === id);
+  const cur = (p && p.promotedPriority > 0) ? p.promotedPriority : '';
+  const label = propertyLabel || 'this listing';
+  const old = document.getElementById('promoPriorityModal'); if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'promoPriorityModal';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,24,.5)';
+  ov.innerHTML =
+    '<div style="width:100%;max-width:340px;background:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 24px 64px -12px rgba(0,0,0,.4);font-family:inherit">' +
+      '<div style="font-size:16px;font-weight:800;color:#1f2430;margin-bottom:4px">Promoted priority</div>' +
+      '<div style="font-size:12.5px;color:#6b7280;line-height:1.45;margin-bottom:12px">' + esc(label) + ': 1 shows first, 2 next and so on. Use 0 for no position (shows last). Two listings cannot share a position.</div>' +
+      '<input id="promoPriorityInput" type="number" inputmode="numeric" min="0" step="1" value="' + cur + '" placeholder="e.g. 1" style="width:100%;height:44px;border:1.5px solid #e5d3d8;border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit;outline:none">' +
+      '<div id="promoPriorityErr" style="color:#d93a52;font-size:12px;min-height:16px;margin-top:6px"></div>' +
+      '<div style="display:flex;gap:10px;margin-top:8px">' +
+        '<button type="button" id="promoPriorityCancel" style="flex:1;height:42px;border-radius:12px;border:1.5px solid #e5d3d8;background:#fff;font-weight:700;font-family:inherit;cursor:pointer">Cancel</button>' +
+        '<button type="button" id="promoPrioritySave" style="flex:1;height:42px;border-radius:12px;border:none;background:#E03A52;color:#fff;font-weight:800;font-family:inherit;cursor:pointer">Save</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(ov);
+  const input = document.getElementById('promoPriorityInput'), err = document.getElementById('promoPriorityErr'), save = document.getElementById('promoPrioritySave');
+  const close = () => ov.remove();
+  document.getElementById('promoPriorityCancel').onclick = close;
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  const submit = async () => {
+    const raw = String(input.value).trim();
+    const n = raw === '' ? 0 : Number(raw);
+    if (!Number.isInteger(n) || n < 0) { err.textContent = 'Enter a whole number, 0 or higher.'; return; }
+    save.disabled = true; err.textContent = '';
+    try {
+      const res = await fetch(`/api/user/listings/${id}/promoted-priority`, {
+        method: 'PATCH',
+        headers: userAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ promotedPriority: n })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { err.textContent = data.message || 'Could not save the priority.'; save.disabled = false; return; }
+      close();
+      applyPromotedChange(id, true, data.promotedPriority != null ? data.promotedPriority : n);
+      showToast(n > 0 ? `${label} priority set to ${n}` : `${label} priority cleared`, 'success');
+    } catch (e) {
+      err.textContent = 'Could not connect to server.'; save.disabled = false;
+    }
+  };
+  save.onclick = submit;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  setTimeout(() => { input.focus(); input.select(); }, 30);
+}
 async function verifyFromView(id, propertyLabel, isVerified) {
   if (!isAgentUser()) return;
   const label = propertyLabel || 'this listing';
@@ -16420,12 +16557,24 @@ function ownerWhatsAppDigits(p) {
 function buildOwnerPropertyMessage(p) {
   const o = p.owner || {};
   const name = String(o.name || '').trim();
-  const what = [pTypeLabel(p), p.location && p.location.area].filter(Boolean).join(', ');
+  const pt = pTypeLabel(p);
+  const prop = p.property || {}, pgd = p.pg || {}, ss = p.shortStay || {};
+  // "2bhk - 40K Rent - 1Lac deposit - Harlur - has been verified ..."
+  const amt = n => fmtRupee(n).replace('₹', '').replace(/L$/, 'Lac');
+  const bhkNum = (pt === 'PG' || pt === 'ShortStay') ? '' : String(prop.bhk || '').replace(/\s*BHK\s*$/i, '').replace(/\s+/g, '').trim();
+  const bhk = bhkNum && parseFloat(bhkNum) > 0 ? (/rk/i.test(bhkNum) ? bhkNum.toUpperCase() : bhkNum + 'BHK') : '';
+  const rentAmt = Number(p.price?.rent);
+  const rentLbl = { Rent: ' Rent', Lease: ' Lease', PG: ' PG', ShortStay: '/day', Sell: '' }[pt] ?? ' Rent';
+  const rent = rentAmt > 0 ? amt(rentAmt) + rentLbl : '';
+  const depAmt = Number(p.price?.deposit || pgd.deposit || ss.deposit);
+  const dep = depAmt > 0 ? amt(depAmt) + ' Deposit' : '';
+  const area = String(p.location?.area || '').trim();
+  const summary = [bhk, rent, dep, area].filter(Boolean).join(' - ');
   const link = `${window.location.origin}/property/${p.id}`;
   const status = p.verified
     ? 'has been verified by our team and is now live on HomeLoop.'
     : 'has been listed on HomeLoop and is yet to be verified by our team.';
-  return `Hi${name ? ' ' + name : ''},\n\nYour property ${p.propertyId || ''}${what ? ' (' + what + ')' : ''} ${status}\n\nView it here: ${link}\n\nThank you,\nHomeLoop`;
+  return `Hi${name ? ' ' + name : ''}, ${summary ? summary + ' - ' : ''}${status}\n\n${link}`;
 }
 function messageOwnerWhatsApp(id) {
   if (!isAgentUser()) return;
