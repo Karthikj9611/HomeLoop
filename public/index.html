@@ -15882,7 +15882,7 @@ function openDetailReal(id) {
   }
   // Single Property Plan: tenants/guests with no owner number visible on this listing can pay ₹150 to unlock it.
   const _unlockRow = document.getElementById('viewUnlockRow');
-  const _canUnlock = !viewerIsOwner && !isAgentViewer() && !isBookedProp(p) && !(_mainShow || _altShow || _careShow);
+  const _canUnlock = false; // footer Unlock removed — the locked last photo already has its own Unlock button
   _unlockRow.style.display = _canUnlock ? '' : 'none';
   // Unlock sits in the same row as Agent + WhatsApp when that row is visible; otherwise it keeps its own row.
   (function(){
@@ -17079,14 +17079,14 @@ function openCall(propId) {
     showToast("An agent phone number is not available for this listing.", 'warning');
     return;
   }
-  const phone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
-  window.open('https://wa.me/' + phone, '_blank', 'noopener');
+  const phone = rawPhone.length === 10 ? '+91' + rawPhone : ('+' + rawPhone.replace(/^\+/, ''));
+  window.location.href = 'tel:' + phone; // Call = real phone call to the agent (WhatsApp has its own button)
 }
 
 /* Shortlist + Schedule visit in the property view are hidden by default. Set to false to show them again (they're only hidden, not removed). */
 const HIDE_SAVE_SCHEDULE = true;
 /* Agent/Owner Call button in the property view is hidden by default (WhatsApp + Unlock stay). Set to false to show it again. */
-const HIDE_AGENT_CALL_BTN = true;
+const HIDE_AGENT_CALL_BTN = false;
 /* Description row in the property view is hidden by default (it's still saved with the listing, just not shown). Set to false to show it again. */
 const HIDE_DESCRIPTION_IN_VIEW = false;
 
@@ -17236,7 +17236,9 @@ function cardWhatsAppBadgeHTML(p) {
   // No public owner number on this listing: everyone (logged in or not) gets a WhatsApp icon that opens the agent (Coordinator) chat.
   if (!cardCallOn(p)) {
     if (!p || isBookedProp(p) || isAgentViewer() || isOwnerViewer()) return '';
-    return `<div class="prop-icon-badge prop-icon-wa" onclick="event.stopPropagation();openWhatsApp('${p.id}')" aria-label="WhatsApp the agent" title="WhatsApp the agent">${_ICON_WA}</div>`;
+    // Same for everyone: Call the agent (Coordinator) + WhatsApp the agent.
+    return `<div class="prop-icon-badge prop-icon-call" onclick="event.stopPropagation();openCall('${p.id}')" aria-label="Call the agent" title="Call the agent">${_ICON_CALL}</div>`
+         + `<div class="prop-icon-badge prop-icon-wa" onclick="event.stopPropagation();openWhatsApp('${p.id}')" aria-label="WhatsApp the agent" title="WhatsApp the agent">${_ICON_WA}</div>`;
   }
   return `<div class="prop-icon-badge prop-icon-wa" onclick="event.stopPropagation();openCardWhatsApp('${p.id}')" aria-label="WhatsApp the owner" title="WhatsApp the owner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></div>`;
 }
