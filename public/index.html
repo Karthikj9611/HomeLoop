@@ -251,9 +251,8 @@ ul{list-style:none}
 [id$="BookedGrid"] .prop-icon-call,
 [id$="BookedGrid"] .prop-icon-wa,
 [id$="BookedGrid"] .prop-icon-nav{display:none !important}
-/* TEMP: eye/views icon hidden on ALL property cards. Markup + click handler
-   (openViewersModal) are untouched — delete this one rule to bring it back. 
-.prop-icon-badge.prop-views-float{display:none !important}*/
+/* Views (eye) icon: shown to agent accounts only. Markup + click handler (openViewersModal) are untouched. */
+html:not(.viewer-agent) .prop-icon-badge.prop-views-float{display:none !important}
 /* ─── Scrollbar ────────────────────────────────── */
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -1511,7 +1510,15 @@ main.tab-explore .empty-state{display:none !important}
   content:'';position:absolute;left:0;top:3px;bottom:3px;width:1px;background:var(--border);
 }
 .prop-stat svg{width:14px;height:14px;stroke:var(--text-3);fill:none;stroke-width:1.8;flex-shrink:0}
-@media (max-width:700px){.prop-stat.stat-car-0,.prop-stat.stat-lift-desk{display:none}}
+/* Stats order (non-PG): BHK, bathroom, bike, car, lift, furnishing */
+.prop-card:not(.type-pg) .prop-stats .prop-stat{order:6}
+.prop-card:not(.type-pg) .prop-stats .prop-stat:has(.icon-bed){order:1}
+.prop-card:not(.type-pg) .prop-stats .prop-stat:has(.icon-bath){order:2}
+.prop-card:not(.type-pg) .prop-stats .prop-stat:has(.icon-bike){order:3}
+.prop-card:not(.type-pg) .prop-stats .prop-stat:has(.icon-car){order:4}
+.prop-card:not(.type-pg) .prop-stats .prop-stat:has(.icon-lift){order:5}
+/* Mobile: bathroom hidden (car parking takes its place) */
+@media (max-width:700px){.prop-stat.stat-bath-desk{display:none}}
 /* Booked + Recently Viewed cards are narrow: drop the furnishing stat so the lift stat fits. */
 [id$="BookedGrid"] .prop-stat:has(.icon-furnish),#recentlyViewedStrip .prop-stat:has(.icon-furnish){display:none}
 .prop-stat-icon{
@@ -11169,10 +11176,10 @@ const EMPTY_PITCH = {
   Lease:       { t: 'Lease \u2014 List Your Property', x: 'Owners can post their properties for lease on HomeLoop. Tenants contact you directly.', add: 'Lease' },
   PG:          { t: 'PG \u2014 List Your PG', x: 'PG owners can list their rooms and beds on HomeLoop. Tenants contact you directly.', add: 'PG', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '3 months', 'from date listed']] },
   ShortStay:   { t: 'Short Stay \u2014 List Your Stay', x: 'Hosts can list short stay homes and rooms on HomeLoop. Guests contact you directly.', add: 'ShortStay' },
-  Sell:        { t: 'Others \u2014 Under Development', x: 'This feature is under development. We will launch it soon.', add: null, soon: true },
+  Sell:        { t: 'Others \u2014 Coming Soon', x: 'We\u2019re building this section to bring you more property options. It will be available on HomeLoop shortly.', add: null, soon: true },
   Broker:      { t: 'Brokers \u2014 List Your Properties', x: 'Brokers can post their listings on HomeLoop. Tenants contact you directly.', add: '', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '1 month', 'from date listed']] },
   Builder:     { t: 'Managed By \u2014 Coming Soon', x: '', add: null, soon: true },
-  Maintenance: { t: 'PG & Coliving \u2014 List Your Space', x: 'PG and co-living operators can list their rooms and beds on HomeLoop. Tenants contact you directly.', add: 'PG', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '3 months', 'from date listed']] },
+  Maintenance: { t: 'PG & Coliving \u2014 Coming Soon', x: 'We\u2019re preparing a dedicated space for PG and co-living stays. Listings will be available on HomeLoop shortly.', add: null, soon: true },
 };
 
 function setEmptyStateContent() {
@@ -12975,7 +12982,7 @@ function _cardHTMLRaw(p, compact, extraLeftBadge, showAvail) {
         ${isPGCard ? (pg.occupancy ? `<span class="prop-stat" title="Occupancy">
           <span class="prop-stat-icon icon-occupancy">🧍</span>
           ${esc(pg.occupancy)}
-        </span>` : '') : (bathrooms > 0 ? `<span class="prop-stat" title="Bathrooms">
+        </span>` : '') : (bathrooms > 0 ? `<span class="prop-stat stat-bath-desk" title="Bathrooms">
           <span class="prop-stat-icon icon-bath">🚽</span>
           ${bathrooms}
         </span>` : '')}
@@ -13125,7 +13132,7 @@ function shortlistCardHTML(p) {
         ${isPGCardSL ? (pgSL.occupancy ? `<span class="prop-stat" title="Occupancy">
           <span class="prop-stat-icon icon-occupancy">🧍</span>
           ${esc(pgSL.occupancy)}
-        </span>` : '') : (bathrooms > 0 ? `<span class="prop-stat" title="Bathrooms">
+        </span>` : '') : (bathrooms > 0 ? `<span class="prop-stat stat-bath-desk" title="Bathrooms">
           <span class="prop-stat-icon icon-bath">🚽</span>
           ${bathrooms}
         </span>` : '')}
@@ -25789,9 +25796,9 @@ document.addEventListener('click', function(e){
 /* Card videos fill the full card width (crop instead of letterbox) */
 .prop-img .vid-wrap .vid-media{object-fit:cover !important}
 #detailGallerySlot .vid-hit{cursor:zoom-in}
-/* Views (eye icon + count) hidden everywhere: cards, list view, recently viewed, compare, property view */
-.prop-views-float,.prop-icon-badge.prop-views-float,.prop-views,.prop-views-icon,.prop-views-badge,.prop-views-float-badge,
-.detail-rail .prop-views-float{display:none !important}
+/* Views (eye icon + count): hidden for everyone except logged-in agent accounts (cards, list view, recently viewed, compare, property view) */
+html:not(.viewer-agent) .prop-views-float,html:not(.viewer-agent) .prop-icon-badge.prop-views-float,html:not(.viewer-agent) .prop-views,html:not(.viewer-agent) .prop-views-icon,html:not(.viewer-agent) .prop-views-badge,html:not(.viewer-agent) .prop-views-float-badge,
+html:not(.viewer-agent) .detail-rail .prop-views-float{display:none !important}
 .vid-pct{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:2;pointer-events:none;font:700 11px/1 inherit;font-family:inherit;color:#fff;letter-spacing:-.01em}
 .prop-img .vid-pct{color:#E03A52}
 .vid-wrap[data-loading="1"] .vid-pct{display:block}
