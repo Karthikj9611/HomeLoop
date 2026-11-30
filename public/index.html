@@ -10481,6 +10481,7 @@ function updateCardViews(p) {
   });
 }
 function incrementViews(p) {
+  if (!getLoggedInUser()) return p.views; // guests never add views
   if (typeof isAgentViewer === 'function' && isAgentViewer()) return p.views; // agent accounts never add views (server ignores them too)
   const key = String(p.id);
   const alreadyCountedThisBrowser = viewedSeen.has(key);
@@ -12512,9 +12513,7 @@ function openLightboxReal(propId, idx) {
                         // normally closes open filter dropdowns never fires —
                         // close them explicitly so one doesn't get left
                         // floating (z-index:2000) on top of the lightbox
-  incrementViews(p);   // clicking a card's photo also counts as a view — the
-                        // image's own onclick stops propagation so it never
-                        // reaches the card's openDetail(id) handler
+  // Photo zoom does not count as a view.
   // Zooming into a card's photos is a real "viewed this property" signal
   // too, even if the visitor never opens the full detail page — so it
   // should land in Recently Viewed exactly like openDetail() does. Same
@@ -15724,16 +15723,9 @@ let editingPropertyId = null;
 // and logging in opens it after the reload.
 function openDetail(id) {
   if (window.__hlHandedOff) return; // this tab's link was handed to an already-open tab
-  if (!getLoggedInUser()) {
-    try { sessionStorage.setItem('homeloop_open_after_login', String(id)); } catch (e) { /* ignore */ }
-    pendingBrowseAction = () => openDetailReal(id);
-    openAuthModal();
-    return;
-  }
-  openDetailReal(id);
+  openDetailReal(id); // property details are open to guests (no login prompt)
 }
 function openDetailReal(id) {
-  if (!getLoggedInUser()) { openDetail(id); return; }   // login is mandatory to view property details, whatever the entry point
   syncViewerOwnerClass();
   const p = PROPERTIES.find(x => x.id === id) || BOOKED_PROPERTIES.find(x => x.id === id)
     // Booked listings in My Account may not be in either list — fall back to the user's own listings / saved items so they can still be viewed
@@ -15746,7 +15738,7 @@ function openDetailReal(id) {
                         // closes open filter dropdowns — close them here too
                         // so one doesn't stay floating (z-index:2000) on top
                         // of the detail modal
-  incrementViews(p);   // count this open as a view, persisted to storage
+  // Opening the details modal does not count as a view.
   // Booked listings are read-only/off-market — they don't belong in Recently
   // Viewed, so only record it when it's a live (non-booked) property, i.e.
   // actually present in PROPERTIES rather than only in BOOKED_PROPERTIES.
@@ -16985,7 +16977,7 @@ function requireLoginForContact(message) {
    call, WhatsApp, book, schedule visit, views list, photo zoom/carousel, video, and the card
    itself. One capture-phase listener covers every card variant (grid, shortlist panel, rail,
    promo popup); the wrappers below cover the same actions when called from anywhere else. */
-const CARD_LOGIN_MSG = 'Please log in to view property details';
+const CARD_LOGIN_MSG = 'Please log in to continue';
 function requireLoginForCard() {
   if (getLoggedInUser()) return false;
   showToast(CARD_LOGIN_MSG, 'warning');
@@ -16997,6 +16989,8 @@ document.addEventListener('click', function (e) {
   const card = e.target.closest && e.target.closest('.prop-card');
   if (!card) return;
   const actionEl = e.target.closest('[onclick]');
+  // Opening the details modal and shortlisting are open to guests — let those through untouched.
+  if (actionEl && actionEl !== card && /\b(openDetail|toggleShortlist\w*)\(/.test(actionEl.getAttribute('onclick') || '')) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (!actionEl || actionEl === card) {
@@ -17014,8 +17008,9 @@ document.addEventListener('DOMContentLoaded', function () {
   ].forEach(function (name) {
     const orig = window[name];
     if (typeof orig !== 'function') return;
+    const _openToGuests = /^toggleShortlist/.test(name); // shortlisting needs no login
     window[name] = function () {
-      if (requireLoginForCard()) return;
+      if (!_openToGuests && requireLoginForCard()) return;
       // Any card action by a logged-in user also counts as a view (server dedups per user, so repeats don't inflate it).
       if (name !== 'openLightbox' && name !== 'openLightboxSimple') {
         try {
