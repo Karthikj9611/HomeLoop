@@ -3722,6 +3722,12 @@ main.tab-explore .empty-state{display:none !important}
 .video-or-divider{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--text-3);font-size:11px;font-weight:800;letter-spacing:.12em}
 .video-or-divider::before,.video-or-divider::after{content:"";flex:1;height:1px;background:var(--border-2)}
 .video-or-divider span{padding:3px 11px;border:1.5px solid var(--border-2);border-radius:999px;background:#fff}
+/* Media & Description: Photos and Video each sit in their own card so they read as separate sections */
+.media-card{border:1.5px solid var(--border-2);border-radius:16px;padding:14px 14px 2px;margin:0 0 16px;background:rgba(255,255,255,.55)}
+.media-card-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin:0 0 12px;padding-bottom:8px;border-bottom:1px dashed var(--border-2)}
+.add-modal.view-mode #photoCard{display:none}
+.add-modal.view-mode #videoCard{border:0;padding:0;margin:0;background:none}
+.add-modal.view-mode .media-card-title{display:none}
 .confirm-msg .mi-rows{text-align:left;margin:4px 0 0;padding:0;list-style:none;border-top:1px solid var(--border-2)}
 .confirm-msg .mi-rows li{display:flex;gap:12px;padding:9px 2px;border-bottom:1px solid var(--border-2);font-size:.84rem;line-height:1.45}
 .confirm-msg .mi-rows li:last-child{border-bottom:none}
@@ -8078,7 +8084,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     </div>
       <div class="form-group" id="buildingAddressGroup" style="grid-column:1 / -1">
         <label class="form-label">Building Address</label>
-        <textarea class="form-input" id="f-address" rows="3" maxlength="500" autocomplete="off" style="resize:vertical;min-height:72px"></textarea>
+        <textarea class="form-input" id="f-address" rows="3" maxlength="500" autocomplete="off" autocapitalize="words" oninput="capitalizeAddressInput(this)" onblur="capitalizeAddressInput(this)" style="resize:vertical;min-height:72px"></textarea>
       </div>
       <div class="form-group">
         <label class="form-label">Area <span style="color:var(--brand)">*</span></label>
@@ -8446,6 +8452,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     <!-- ===== 8. MEDIA & DESCRIPTION ===== -->
     <div id="mediaSection">
     <div class="lm-section" id="mediaSectionHeader">📸 Media &amp; Description</div>
+    <div class="media-card" id="photoCard"><div class="media-card-title">🖼️ Photos</div>
     <div class="form-group" id="imgFormGroup">
       <label class="form-label">Property Images<button type="button" class="media-info-btn" aria-label="Image upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'image')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
       <div class="img-row" id="imgAddControls">
@@ -8460,7 +8467,8 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       <div class="img-hint" id="fImgHint">No images added yet.</div>
       <div class="img-hint" id="fImgOrderHint" style="display:none">Drag a photo to reorder — the first photo is the cover image shown on cards.</div>
     </div>
-    <div class="video-choose-hint" id="videoChooseHint">Add a video by uploading a file <b>or</b> pasting a link. Choose any one.</div>
+    </div>
+    <div class="media-card" id="videoCard"><div class="media-card-title">🎬 Video</div>
     <div class="form-group" id="driveLinkGroup">
       <label class="form-label">Video Link</label>
       <input class="form-input" type="text" inputmode="url" id="f-driveLink" />
@@ -8480,6 +8488,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       </div>
       <div id="f-videoStatus" style="font-size:12px;color:var(--text-3);margin-top:6px"></div>
       <div id="f-videoPreview" class="f-video-preview" style="display:none"></div>
+    </div>
     </div>
     <div class="form-group">
       <label class="form-label">Description</label>
@@ -16884,6 +16893,17 @@ function capitalizeSentencesInput(el) {
   el.value = out;
   try { el.setSelectionRange(s, e); } catch (_) {}
 }
+// Building Address: capitalise the first letter of every word, including words that follow a
+// comma, slash, hyphen, bracket or new line — "9th main, hosapalya, ITI layout" -> "9th Main, Hosapalya, ITI Layout".
+// Only lower-case first letters are raised, so "ITI", "BTM" etc. are left exactly as typed.
+function capitalizeAddressInput(el) {
+  const v = el.value;
+  const out = v.replace(/(^|[\s,;\/\-(\[])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
+  if (out === v) return;
+  const s = el.selectionStart, e = el.selectionEnd;
+  el.value = out;
+  try { el.setSelectionRange(s, e); } catch (_) {}
+}
 function capitalizeWordsInput(el) {
   const v = el.value;
   const out = v.replace(/(^|\s)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
@@ -17498,7 +17518,7 @@ const LISTED_BY_BY_ACCOUNT = { owner: 'Owner', pg: 'Owner', broker: 'Broker', ag
 function lockListedByToAccount() {
   const u = getLoggedInUser();
   // Video Tour (URL / Upload / Record) is available to every listing account: owner, PG, broker, builder, agent.
-  { const _vok = !!(u && ['owner','pg','broker','builder','agent'].includes(u.accountType)); ['videoUrlGroup','videoChooseHint','videoOrDivider'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = _vok ? '' : 'none'; }); }
+  { const _vok = !!(u && ['owner','pg','broker','builder','agent'].includes(u.accountType)); ['videoCard','videoUrlGroup','videoChooseHint','videoOrDivider'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = _vok ? '' : 'none'; }); }
   const sel = document.getElementById('f-listedBy');
   if (!u || !sel) return;
   const locked = LISTED_BY_BY_ACCOUNT[u.accountType];
@@ -22217,6 +22237,81 @@ const LISTING_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'vide
 const OWN_VIDEO_PATH_RE = /^\/videos\/[a-f0-9]{24}\.(mp4|webm|mov|ogg)$/i;
 let _videoUploading = false;
 
+// Centered modal shown while a video uploads (replaces the small inline "Uploading… %" text under the field).
+function showVideoUploadModal(pct, label) {
+  let ov = document.getElementById('videoUploadModal');
+  if (!ov) {
+    _vum.shown = 0; _vum.target = 0; _vum.finishing = false;
+    ov = document.createElement('div');
+    ov.id = 'videoUploadModal';
+    ov.setAttribute('role', 'alertdialog');
+    ov.setAttribute('aria-live', 'polite');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,24,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)';
+    ov.innerHTML =
+      '<style>@keyframes vumSpin{to{transform:rotate(360deg)}}</style>' +
+      '<div style="width:100%;max-width:340px;background:#fff;border-radius:20px;padding:26px 24px 22px;text-align:center;box-shadow:0 24px 64px -12px rgba(0,0,0,.4);font-family:inherit">' +
+        '<div style="width:44px;height:44px;margin:0 auto 14px;border:4px solid #f3d5db;border-top-color:#E03A52;border-radius:50%;animation:vumSpin .8s linear infinite"></div>' +
+        '<div id="vumTitle" style="font-size:16px;font-weight:800;color:#1f2430;margin-bottom:4px">Uploading video…</div>' +
+        '<div id="vumPct" style="font-size:28px;font-weight:800;color:#E03A52;line-height:1.2;margin:6px 0 12px">0%</div>' +
+        '<div style="height:8px;border-radius:999px;background:#f1e3e6;overflow:hidden"><div id="vumBar" style="height:100%;width:0;background:#E03A52;border-radius:999px;transition:width .15s linear"></div></div>' +
+        '<div style="font-size:12px;color:#6b7280;margin-top:12px;line-height:1.45">Please keep this window open until the upload finishes.</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+  }
+  if (label) _vum.label = label; else if (!_vum.label) _vum.label = 'Uploading video…';
+  if (!_vum.finishing) _vum.target = Math.max(_vum.target, Math.min(99, Math.round(Number(pct) || 0)));
+  _vumRender();
+  if (!_vum.timer) _vum.timer = setInterval(_vumTick, 50);
+}
+// The number counts up step by step (…10%, 20%, 30%… up to 100%) instead of jumping; it waits at 99% while the
+// server is still processing and only reaches 100% when the upload has really finished.
+const _vum = { shown: 0, target: 0, label: '', finishing: false, timer: null };
+function _vumRender() {
+  const pe = document.getElementById('vumPct'), be = document.getElementById('vumBar'), te = document.getElementById('vumTitle');
+  if (pe) pe.textContent = _vum.shown + '%';
+  if (be) be.style.width = _vum.shown + '%';
+  if (te) te.textContent = _vum.shown >= 100 ? 'Done ✓' : (_vum.target >= 99 && !_vum.finishing ? 'Processing…' : (_vum.label || 'Uploading video…'));
+}
+function _vumTick() {
+  if (_vum.shown < _vum.target) {
+    _vum.shown = Math.min(_vum.target, _vum.shown + Math.max(1, Math.ceil((_vum.target - _vum.shown) / 10)));
+    _vumRender();
+  }
+  if (_vum.finishing && _vum.shown >= 100) {
+    clearInterval(_vum.timer); _vum.timer = null;
+    setTimeout(() => { const ov = document.getElementById('videoUploadModal'); if (ov && _vum.finishing) ov.remove(); _vum.label = ''; _vum.target = 0; }, 450);
+  }
+}
+// hideVideoUploadModal(): counts up to 100% first, then closes. hideVideoUploadModal(true): closes straight away (errors).
+function hideVideoUploadModal(instant) {
+  const ov = document.getElementById('videoUploadModal');
+  if (!ov) return;
+  if (instant) {
+    if (_vum.timer) { clearInterval(_vum.timer); _vum.timer = null; }
+    ov.remove(); _vum.label = ''; _vum.target = 0; _vum.shown = 0; _vum.finishing = false;
+    return;
+  }
+  _vum.finishing = true; _vum.target = 100;
+  if (!_vum.timer) _vum.timer = setInterval(_vumTick, 50);
+}
+// POSTs a FormData with real upload progress, reported through the centered modal. Resolves to { ok, status, data }.
+function postFormWithProgress(url, form, headers, onPct) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    Object.keys(headers || {}).forEach(k => xhr.setRequestHeader(k, headers[k]));
+    xhr.upload.onprogress = e => { if (e.lengthComputable && onPct) onPct(e.loaded / e.total); };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch (e) {}
+      resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data });
+    };
+    xhr.onerror = () => reject(new Error('Network error while uploading.'));
+    xhr.onabort = () => reject(new Error('Upload cancelled.'));
+    xhr.send(form);
+  });
+}
+
 const CLOUDINARY_VIDEO_RE = /^https:\/\/res\.cloudinary\.com\/[^\/]+\/video\/upload\//i;
 function updateVideoUploadUI() {
   const input = document.getElementById('f-videoUrl');
@@ -22234,7 +22329,7 @@ function updateVideoUploadUI() {
   const isUploaded = OWN_VIDEO_PATH_RE.test(val) || CLOUDINARY_VIDEO_RE.test(val);
   const hasVideo = !!val;
   const recordBtn = document.getElementById('f-videoRecordBtn');
-  status.textContent = isUploaded ? '✅ Video uploaded (only one video is allowed — remove it to add a different one)'
+  status.textContent = isUploaded ? ''   // no "Video uploaded…" message — the video preview and Remove button already show it
     : (hasVideo ? 'Only one video is allowed per listing.' : '');
   status.style.color = isUploaded ? 'var(--green, #16a34a)' : 'var(--text-3)';
   if (removeBtn) removeBtn.style.display = hasVideo ? '' : 'none';
@@ -22334,7 +22429,8 @@ function uploadListingVideo(fileInput) {
   if (uploadBtn) uploadBtn.disabled = true;
   const recordBtn = document.getElementById('f-videoRecordBtn');
   if (recordBtn) recordBtn.disabled = true;
-  if (status) { status.style.color = 'var(--text-3)'; status.textContent = 'Uploading… 0%'; }
+  if (status) { status.style.color = 'var(--text-3)'; status.textContent = ''; }
+  showVideoUploadModal(0);
 
   const sendVideo = (upFile) => {
   const form = new FormData();
@@ -22345,10 +22441,11 @@ function uploadListingVideo(fileInput) {
   xhr.open('POST', '/api/upload-video');
   xhr.setRequestHeader('x-user-key', user.userKey);
   xhr.upload.onprogress = function (e) {
-    if (e.lengthComputable && status) status.textContent = 'Uploading… ' + Math.round((e.loaded / e.total) * 100) + '%';
+    if (e.lengthComputable) showVideoUploadModal(Math.round((e.loaded / e.total) * 100));
   };
   const finish = function (ok, msg) {
     _videoUploading = false;
+    hideVideoUploadModal(!ok);
     if (uploadBtn) uploadBtn.disabled = false;
     if (recordBtn) recordBtn.disabled = false;
     if (!ok) {
@@ -22374,7 +22471,6 @@ function uploadListingVideo(fileInput) {
   };
 
   // Videos are uploaded as-is (no watermark burned in). watermarkVideoFile() below is kept but no longer called.
-  if (status) status.textContent = 'Uploading… 0%';
   sendVideo(file);
 }
 
@@ -22473,22 +22569,26 @@ async function addImagesFromFiles(input) {
 
   const hint = document.getElementById('fImgHint');
   if (hint) hint.textContent = 'Uploading…';
+  const _imgLabel = files.length > 1 ? 'Uploading photos…' : 'Uploading photo…';
+  showVideoUploadModal(0, _imgLabel);
 
   const form = new FormData();
   // Stamp every photo with a centered "homeloop.in" watermark (matching how
   // other listing sites like NoBroker brand their photos) before it ever
   // leaves the device — the server only ever sees the watermarked version.
-  const watermarked = await Promise.all(files.map(f => watermarkImageFile(f).catch(() => f)));
+  let _wmDone = 0;
+  const watermarked = await Promise.all(files.map(f => watermarkImageFile(f).catch(() => f).then(r => { _wmDone++; showVideoUploadModal(Math.round(_wmDone / files.length * 20), _imgLabel); return r; })));
   watermarked.forEach(file => form.append('images', file));
 
   try {
-    const res = await fetch('/api/upload-images', { method: 'POST', body: form, headers: userAuthHeaders() });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Upload failed');
+    const { ok, data } = await postFormWithProgress('/api/upload-images', form, userAuthHeaders(), f => showVideoUploadModal(20 + Math.round(f * 80), _imgLabel));
+    if (!ok) throw new Error(data.message || 'Upload failed');
     (data.urls || []).forEach(u => { if (fImages.indexOf(u) < 0) fImages.push(u); });
   } catch (err) {
+    hideVideoUploadModal(true);
     showToast(err.message || 'Could not upload images. Please try again.', 'error');
   } finally {
+    hideVideoUploadModal();
     renderFImages();
     queueListingDraftSave(); // the change event fired before the upload finished, so save the draft again now that fImages has the new photos
   }

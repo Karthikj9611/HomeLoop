@@ -2362,7 +2362,7 @@ self.addEventListener('notificationclick', event => {
           displayPrice: formatPrice(price.rent, basic.status),
           city:         location.city || '',
           loc:          location.area || '',
-          address:      location.address || '', // optional Building Address (free text)
+          address:      String(location.address || '').replace(/(^|[\s,;\/\-(\[])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()), // optional Building Address (free text) — each word capitalised
           facing:       property.facing || '',
           age:          property.age || '',
           views:        doc.views != null ? doc.views : 0,

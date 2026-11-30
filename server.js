@@ -1574,6 +1574,10 @@ const MAX_LENGTHS = {
   'sale.projectName':   120,
 };
 
+function capitalizeAddressWords(str) {
+  return String(str || '').replace(/(^|[\s,;\/\-(\[])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());
+}
+
 function validatePropertyFields(fields) {
   // Building Address (location.address) is optional free text. Reject non-string values (they would
   // otherwise blow up Mongoose casting with a 500), strip control characters and tidy whitespace.
@@ -1586,6 +1590,8 @@ function validatePropertyFields(fields) {
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
+    // Start every word with a capital: "9th main, hosapalya, ITI layout" -> "9th Main, Hosapalya, ITI Layout"
+    fields.location.address = capitalizeAddressWords(fields.location.address);
   }
   for (const [section, urlKeys] of Object.entries(URL_FIELDS_BY_SECTION)) {
     const obj = fields[section] || {};
