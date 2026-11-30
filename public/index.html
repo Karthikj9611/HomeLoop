@@ -3712,6 +3712,9 @@ main.tab-explore .empty-state{display:none !important}
   #addModalBox.view-mode #addModalTitleText,#addModalBox.view-mode #addModalSubtitleText{font-size:16px !important;line-height:1.2 !important;margin:0 !important;font-weight:700 !important;white-space:nowrap}
   #addModalBox.view-mode #addModalSubtitleText{overflow:hidden;text-overflow:ellipsis;min-width:0}
   #addModalBox.view-mode .view-hdr-actions .view-hdr-act{width:34px;height:34px;padding:0;flex:0 1 34px;min-width:26px}
+  /* Priority value as a small badge on the icon (labels are hidden on mobile) */
+  #addModalBox.view-mode #viewPriorityBtn{position:relative;overflow:visible}
+  #addModalBox.view-mode #viewPriorityBtn[data-pri]::after{content:attr(data-pri);position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--brand);color:#fff;font-size:10px;font-weight:800;line-height:17px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 }
 #scheduleModal{z-index:360}
 #paymentModal{z-index:361}
@@ -16411,7 +16414,8 @@ function syncPromoteButtons(p) {
   pb.classList.toggle('promoted-active', on);
   pb.onclick = () => togglePromotedFromView(p.id, p.propertyId);
   prb.style.display = on ? 'inline-flex' : 'none';
-  prb.querySelector('span').textContent = p.promotedPriority > 0 ? 'Priority ' + p.promotedPriority : 'Priority';
+  prb.querySelector('span').textContent = p.promotedPriority > 0 ? String(p.promotedPriority) : 'Priority'; // once set, show only the number
+  if (p.promotedPriority > 0) prb.setAttribute('data-pri', String(p.promotedPriority)); else prb.removeAttribute('data-pri'); // mobile shows it as a badge on the icon
   prb.onclick = () => setPromotedPriorityFromView(p.id, p.propertyId);
 }
 // Updates every cached copy of the listing and the "Promoted" row in Basic Information.
@@ -16466,16 +16470,18 @@ function setPromotedPriorityFromView(id, propertyLabel) {
   const old = document.getElementById('promoPriorityModal'); if (old) old.remove();
   const ov = document.createElement('div');
   ov.id = 'promoPriorityModal';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,24,.5)';
+  // Same look as the app's other dialogs (confirm card: gradient top bar, brand icon, themed buttons).
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,16,17,.55);backdrop-filter:blur(2px)';
   ov.innerHTML =
-    '<div style="width:100%;max-width:340px;background:#fff;border-radius:20px;padding:22px 22px 18px;box-shadow:0 24px 64px -12px rgba(0,0,0,.4);font-family:inherit">' +
-      '<div style="font-size:16px;font-weight:800;color:#1f2430;margin-bottom:4px">Promoted priority</div>' +
-      '<div style="font-size:12.5px;color:#6b7280;line-height:1.45;margin-bottom:12px">' + esc(label) + ': 1 shows first, 2 next and so on. Use 0 for no position (shows last). Two listings cannot share a position.</div>' +
-      '<input id="promoPriorityInput" type="number" inputmode="numeric" min="0" step="1" value="' + cur + '" placeholder="e.g. 1" style="width:100%;height:44px;border:1.5px solid #e5d3d8;border-radius:12px;padding:0 14px;font-size:16px;font-family:inherit;outline:none">' +
-      '<div id="promoPriorityErr" style="color:#d93a52;font-size:12px;min-height:16px;margin-top:6px"></div>' +
-      '<div style="display:flex;gap:10px;margin-top:8px">' +
-        '<button type="button" id="promoPriorityCancel" style="flex:1;height:42px;border-radius:12px;border:1.5px solid #e5d3d8;background:#fff;font-weight:700;font-family:inherit;cursor:pointer">Cancel</button>' +
-        '<button type="button" id="promoPrioritySave" style="flex:1;height:42px;border-radius:12px;border:none;background:#E03A52;color:#fff;font-weight:800;font-family:inherit;cursor:pointer">Save</button>' +
+    '<div class="confirm-card" role="dialog" aria-modal="true" aria-label="Promoted priority">' +
+      '<div class="confirm-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/></svg></div>' +
+      '<div class="confirm-title">Promoted priority</div>' +
+      '<div class="confirm-msg" style="margin-bottom:14px">' + esc(label) + ': 1 shows first, 2 next and so on. Use 0 for no position (shows last). Two listings cannot share a position.</div>' +
+      '<input id="promoPriorityInput" class="form-input" type="number" inputmode="numeric" min="0" step="1" value="' + cur + '" placeholder="e.g. 1" style="width:100%;text-align:center;font-size:16px;font-weight:700">' +
+      '<div id="promoPriorityErr" style="color:#d93a52;font-size:12px;font-weight:600;min-height:16px;margin:8px 0 14px"></div>' +
+      '<div class="confirm-actions">' +
+        '<button type="button" class="confirm-cancel-btn" id="promoPriorityCancel">Cancel</button>' +
+        '<button type="button" class="confirm-ok-btn" id="promoPrioritySave">Save</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(ov);
