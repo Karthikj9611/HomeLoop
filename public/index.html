@@ -8702,16 +8702,6 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       <div class="auth-foot" id="authFoot">New to <span class="brandname">Home<span class="bn-accent">Loop</span></span>? <a onclick="switchAuthTab('signup')">Sign up</a></div>
     </div>
 
-    <!-- ── Forgot password — no email reset; person WhatsApps support. ── -->
-    <div id="authForgotStep" style="display:none">
-      <p style="font-size:12.5px;color:var(--text-2);margin:2px 0 14px;line-height:1.5">
-        Forgot your password? WhatsApp us on <strong>9035205230</strong> and we'll reset it for you.
-      </p>
-      <button class="form-submit" type="button" onclick="whatsappForgotPassword()">WhatsApp 9035205230</button>
-      <div class="auth-foot" style="margin-top:14px">
-        <a onclick="cancelForgotPassword()">&larr; Back to log in</a>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -11152,7 +11142,7 @@ const EMPTY_PITCH = {
   Lease:       { t: 'Lease \u2014 List Your Property', x: 'Owners can post their properties for lease on HomeLoop. Tenants contact you directly.', add: 'Lease' },
   PG:          { t: 'PG \u2014 List Your PG', x: 'PG owners can list their rooms and beds on HomeLoop. Tenants contact you directly.', add: 'PG', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '3 months', 'from date listed']] },
   ShortStay:   { t: 'Short Stay \u2014 List Your Stay', x: 'Hosts can list short stay homes and rooms on HomeLoop. Guests contact you directly.', add: 'ShortStay' },
-  Sell:        { t: 'Sell \u2014 List Your Property', x: 'Owners, brokers and builders can post their properties for sale on HomeLoop. Buyers contact you directly.', add: 'Sell' },
+  Sell:        { t: 'Others \u2014 Under Development', x: 'This feature is under development. We will launch it soon.', add: null, soon: true },
   Broker:      { t: 'Brokers \u2014 List Your Properties', x: 'Brokers can post their listings on HomeLoop. Tenants contact you directly.', add: '', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '1 month', 'from date listed']] },
   Builder:     { t: 'Managed By \u2014 Coming Soon', x: '', add: null, soon: true },
   Maintenance: { t: 'PG & Coliving \u2014 List Your Space', x: 'PG and co-living operators can list their rooms and beds on HomeLoop. Tenants contact you directly.', add: 'PG', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '3 months', 'from date listed']] },
@@ -18557,38 +18547,6 @@ function backToSignupForm() {
   const isLogin = document.getElementById('authTabLogin')?.classList.contains('active');
   document.getElementById('authModalTitle').textContent = isLogin ? 'Welcome back' : 'Create your account';
   document.getElementById('authSubmitBtn').textContent = isLogin ? 'Log in' : 'Sign up';
-  resetForgotPasswordView();
-}
-
-/* ═══════════════════════════════════════════════
-   AUTH MODAL — FORGOT PASSWORD
-   No email reset: the person WhatsApps support (9035205230) and we reset it.
-═══════════════════════════════════════════════ */
-const SUPPORT_WHATSAPP = '919035205230';
-
-function openForgotPassword() {
-  document.getElementById('authFormStep').style.display = 'none';
-  document.getElementById('authForgotStep').style.display = '';
-  const tabs = document.getElementById('authTabsRow'); if (tabs) tabs.style.display = 'none';
-  document.getElementById('authModalTitle').textContent = 'Forgot password?';
-}
-
-function resetForgotPasswordView() {
-  document.getElementById('authFormStep').style.display = '';
-  document.getElementById('authForgotStep').style.display = 'none';
-  const tabs = document.getElementById('authTabsRow'); if (tabs) tabs.style.display = '';
-}
-
-function cancelForgotPassword() {
-  resetForgotPasswordView();
-  const isLogin = document.getElementById('authTabLogin')?.classList.contains('active');
-  document.getElementById('authModalTitle').textContent = isLogin ? 'Welcome back' : 'Create your account';
-}
-
-function whatsappForgotPassword() {
-  const mobile = (document.getElementById('auth-contact').value || '').trim();
-  const msg = 'Hi, I forgot my HomeLoop password.' + (mobile ? ' My registered mobile number is ' + mobile + '.' : '') + ' Please help me reset it.';
-  window.open('https://wa.me/' + SUPPORT_WHATSAPP + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 }
 
 /* ═══════════════════════════════════════════════
@@ -19101,32 +19059,21 @@ function availabilityLine(p) {
   return [p.propertyId, p.owner && p.owner.propertyName, type, furnish, price, dep ? dep + ' deposit' : '', p.location && p.location.area]
     .map(v => String(v == null ? '' : v).trim()).filter(Boolean).join(', ');
 }
-function buildAvailabilityCheckMessage(p) {
-  return `Hi! Is this property still available?\n${availabilityLine(p)}\n${window.location.origin}/property/${p.id}\nAny other vacant properties?\nList free at www.homeloop.in \u2013 we\u2019ll verify them!`;
-}
 /* Global check (one WhatsApp message per owner, covering every property in the current tab).
-   Available tab: "are these still available?"  Booked tab: "is any getting vacated / any vacant to list?" */
+   "Are these still available?" - sent for the Available filter. */
 function buildBulkAvailabilityMessage(items, mode) {
   const list = items.map((p, i) => (i + 1) + '. ' + availabilityLine(p) + (mode === 'available' ? '\n' + window.location.origin + '/property/' + p.id : '')).join('\n');
-  if (mode === 'booked') return `Hi! Hope you\u2019re doing well. Do you have any vacant rental property (or one getting vacant soon) that you\u2019d like to list with us?\nList free at www.homeloop.in \u2013 we\u2019ll verify it!\nOr\nJust share a video of the house, a building photo, the location and basic details, and we\u2019ll list it for you.`;
   return `Hi! Are these properties still available?\n${list}\nAny other vacant properties?\nList free at www.homeloop.in \u2013 we\u2019ll verify them!`;
 }
 function checkOwnerAvailability(mode) {
   if (!isAgentUser()) return;
   const groups = agentOwnerGroups(MY_LISTINGS_CACHE);
   const g = groups.find(x => x.key === window._agOwner); if (!g) return;
-  const items = g.items.filter(p => mode === 'booked' ? p.booked : !p.booked);
+  const items = g.items.filter(p => !p.booked);
   if (!items.length) { showToast('No properties to check.', 'warning'); return; }
   const n = g.digits || (ownerDirectNumbers(items[0])[0] || {}).digits;
   if (!n) { showToast('Owner number not available.', 'warning'); return; }
   window.open('https://wa.me/91' + n + '?text=' + encodeURIComponent(buildBulkAvailabilityMessage(items, mode)), '_blank', 'noopener');
-}
-function checkListingAvailability(id) {
-  if (!isAgentUser()) return;
-  const p = MY_LISTINGS_CACHE.find(x => x.id === id); if (!p) return;
-  const n = ownerDirectNumbers(p)[0];
-  if (!n) { showToast("Owner number not available.", 'warning'); return; }
-  window.open('https://wa.me/91' + n.digits + '?text=' + encodeURIComponent(buildAvailabilityCheckMessage(p)), '_blank', 'noopener');
 }
 function callListingOwner(id, which) {
   const p = MY_LISTINGS_CACHE.find(x => x.id === id); if (!p) return;
