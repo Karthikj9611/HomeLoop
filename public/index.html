@@ -5490,6 +5490,8 @@ main.tab-explore .empty-state{display:none !important}
 .am-dd-item:hover{background:var(--bg-2)}
 .am-dd-item input{width:15px;height:15px;flex-shrink:0;cursor:pointer;accent-color:var(--brand)}
 .am-dd-item input[type="number"]{width:42px!important;min-width:0;flex:0 0 42px!important;height:26px;padding:2px 4px!important;font-size:12px;border-radius:7px!important;border:1px solid var(--border-2);accent-color:initial;text-align:center;margin-left:auto;-moz-appearance:textfield;appearance:textfield}
+/* Amenities: no quantities needed — hide the Qty boxes */
+#amDropdown .am-dd-item input[type="number"]{display:none!important}
 .am-dd-item input[type="number"]::-webkit-inner-spin-button,.am-dd-item input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .am-dd-item{min-width:0}
 .am-dd-panel{overflow-x:hidden}
@@ -18439,7 +18441,9 @@ function updateListPropertyVisibility(user) {
   ['fabAdd', 'bottomTabAdd', 'fabInlineAdd', 'menuManageLabel', 'menuListRent', 'menuSupportDivider']  /* menuListSell intentionally excluded: stays hidden (see SELL_ENABLED) */
     .forEach(id => { const el = document.getElementById(id); if (el) el.style.display = display; });
   const _sellMenu = document.getElementById('menuListSell');
-  if (_sellMenu) _sellMenu.style.display = (SELL_ENABLED && canList) ? '' : 'none';
+  // Side-menu "List Property for Sale" is hidden for now (set SHOW_MENU_LIST_SELL = true to bring it back).
+  const SHOW_MENU_LIST_SELL = false;
+  if (_sellMenu) _sellMenu.style.display = (SHOW_MENU_LIST_SELL && SELL_ENABLED && canList) ? '' : 'none';
   // resultsHeader/adBanner visibility depends on both owner status and the
   // active tab (see updateAllOnlySections), so defer to that instead of
   // setting them here — avoids this function stomping the per-tab decision
@@ -21535,7 +21539,7 @@ function renderAmSelected() {
       if (unitId) {
         const u = document.getElementById(unitId);
         const qty = u ? u.value.trim() : '';
-        text += ' ×' + (qty && parseInt(qty) > 0 ? qty : '1');
+        if (qty && parseInt(qty) > 1) text += ' ×' + qty; // only shown for old listings that already had a quantity
       }
       const tag = document.createElement('span');
       tag.className = 'am-tag';
@@ -21576,6 +21580,15 @@ function toggleTenantDropdown(e) {
 }
 
 function onTenantCheck() {
+  // "Any" is exclusive: picking it clears the others; picking any other option clears "Any".
+  const t = window.event && window.event.target;
+  if (t && t.checked) {
+    if (t.id === 'tenant-any') {
+      TENANT_LIST.forEach(([id]) => { if (id !== 'tenant-any') document.getElementById(id).checked = false; });
+    } else {
+      document.getElementById('tenant-any').checked = false;
+    }
+  }
   renderTenantSelected();
 }
 
