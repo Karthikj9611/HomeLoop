@@ -22894,8 +22894,9 @@ async function addImagesFromFiles(input) {
   const room = MAX_LISTING_IMAGES - fImages.length;
   if (room <= 0) { showToast('You can add up to ' + MAX_LISTING_IMAGES + ' images only.', 'warning'); return; }
   if (files.length > room) {
-    showToast('Only ' + MAX_LISTING_IMAGES + ' images are allowed — added the first ' + room + '.', 'warning');
-    files = files.slice(0, room);
+    // Too many selected: upload none of them (not even the first few).
+    showToast('You can add up to ' + MAX_LISTING_IMAGES + ' images only' + (fImages.length ? ' (' + fImages.length + ' already added — you can add ' + room + ' more)' : '') + '. No images were uploaded — please select fewer.', 'warning');
+    return;
   }
 
   const hint = document.getElementById('fImgHint');
