@@ -2287,8 +2287,20 @@ main.tab-explore .empty-state{display:none !important}
 .lightbox-thumb.active{opacity:1;border-color:#fff}
 .lightbox-thumb.video-thumb{background:#000;display:flex;align-items:center;justify-content:center}
 .lightbox-thumb.video-thumb svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8}
+/* Lightbox video controls: play / pause, seek bar + time, full screen */
+.lightbox-video .vid-bar{bottom:100px;z-index:6;gap:8px;padding:5px 10px}
+.lightbox-video .vid-bar .vid-toggle{position:static;transform:none;width:32px;height:32px;flex-shrink:0;border:0;background:transparent;margin:0}
+.lightbox-video .vid-bar .vid-toggle svg{width:18px;height:18px}
+.lb-fsbtn{width:32px;height:32px;flex-shrink:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.lb-fsbtn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lightbox-video:fullscreen{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
+.lightbox-video:-webkit-full-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
+.lightbox-video:fullscreen .vid-bar,.lightbox-video:-webkit-full-screen .vid-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 @media (max-width:600px){
   .lightbox-thumbs{display:none}
+  .lightbox-video .vid-bar{bottom:58px}
+  /* Mobile: taller video box (portrait videos fill the screen, landscape ones are letterboxed) */
+  .lightbox-video{width:94vw;aspect-ratio:auto;height:min(78vh,167vw);max-height:none}
   /* Mobile: close + download sit in the top-right corner of the screen (above the photo), not on top of it */
   .lightbox-close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}
   .lightbox-dl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:60px}
@@ -12556,7 +12568,42 @@ function openLightboxReal(propId, idx) {
   document.getElementById('lightboxOverlay').classList.add('open');
 }
 
+// Controls for the video in the photo viewer: play / pause, seek bar + time, full screen (fit to screen).
+function lightboxBuildVideoControls() {
+  const box = document.getElementById('lightboxVideo');
+  const wrap = box && box.querySelector('.vid-wrap'); if (!wrap || wrap.querySelector('.lb-vbar')) return;
+  const m = wrap.querySelector('.vid-media'); if (!m) return;
+  const isFile = m.dataset.kind === 'file';
+  const canFs = !!(box.requestFullscreen || box.webkitRequestFullscreen || (isFile && m.webkitEnterFullscreen));
+  const bar = document.createElement('div');
+  bar.className = 'vid-bar lb-vbar';
+  ['click', 'pointerdown', 'mousedown', 'touchstart', 'touchmove', 'touchend'].forEach(function (ev) { bar.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+  const playing = isFile ? !m.paused : wrap.dataset.playing === '1';
+  bar.innerHTML =
+    '<button type="button" class="vid-toggle" aria-label="' + (playing ? 'Pause video' : 'Play video') + '" onclick="event.stopPropagation();toggleGalleryVideo(this.closest(\'.vid-wrap\'))">' + (playing ? VID_ICON_PAUSE : VID_ICON_PLAY) + '</button>'
+    + (isFile ? '<input type="range" class="vid-seek" min="0" max="1000" value="0" step="1" aria-label="Seek" oninput="vidSeek(this)"><span class="vid-time">0:00 / 0:00</span>' : '<span style="flex:1"></span>')
+    + (canFs ? '<button type="button" class="lb-fsbtn" aria-label="Full screen" title="Full screen" onclick="lightboxToggleFullscreen(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' : '');
+  wrap.appendChild(bar);
+  if (isFile) vidTick(m);
+}
+function lightboxExitFullscreen() {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+  } catch (e) { /* not in fullscreen */ }
+}
+function lightboxToggleFullscreen(e) {
+  if (e) { e.stopPropagation(); e.preventDefault(); }
+  if (document.fullscreenElement || document.webkitFullscreenElement) { lightboxExitFullscreen(); return; }
+  const box = document.getElementById('lightboxVideo'); if (!box) return;
+  try {
+    if (box.requestFullscreen) { const r = box.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
+    else if (box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+    else { const v = box.querySelector('video'); if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }   // iPhone: native player
+  } catch (err) { /* blocked by browser */ }
+}
 function closeLightbox() {
+  lightboxExitFullscreen();
   document.getElementById('lightboxOverlay').classList.remove('open');
 }
 
@@ -12655,6 +12702,7 @@ function renderLightbox() {
         : `<div class="lightbox-thumb${i===lightboxIdx?' active':''}" style="background-image:url('${safeUrl(url)}')" onclick="lightboxGo(${i})"></div>`; }).join('')
     : '';
   updateLightboxDl(isVideo, lockedIdx);
+  if (isVideo && !vidLocked) lightboxBuildVideoControls();
   preloadLightboxNeighbors();
 }
 
