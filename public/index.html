@@ -8517,8 +8517,8 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       </div>
     </div>
     <div class="form-group">
-      <label class="form-label">Additional Amenities</label>
-      <input class="form-input" type="text" id="f-amenities-extra" autocapitalize="words" onblur="capitalizeWordsInput(this)" oninput="capitalizeWordsInput(this)"/>
+      <label class="form-label">Additional Amenities <span style="font-weight:400;opacity:.7;font-size:.85em">(separate with commas)</span></label>
+      <input class="form-input" type="text" id="f-amenities-extra" placeholder="e.g. Security, Intercom, Visitor Parking" autocapitalize="words" onblur="capitalizeWordsInput(this)" oninput="capitalizeWordsInput(this)"/>
     </div>
     </div>
 
@@ -21549,7 +21549,7 @@ function renderAmSelected() {
     });
   }
 
-  ddLabel.textContent = selected.length ? selected.length + ' selected' : '';
+  ddLabel.textContent = selected.length ? selected.map(([, label]) => label).join(', ') : '';
   ddCount.style.display = selected.length ? '' : 'none';
   ddCount.textContent = selected.length;
 }
@@ -21587,6 +21587,11 @@ function onTenantCheck() {
       TENANT_LIST.forEach(([id]) => { if (id !== 'tenant-any') document.getElementById(id).checked = false; });
     } else {
       document.getElementById('tenant-any').checked = false;
+      // All three specific options picked = same as "Any": switch to Any.
+      if (['tenant-family', 'tenant-bachelor', 'tenant-female'].every(id => document.getElementById(id).checked)) {
+        ['tenant-family', 'tenant-bachelor', 'tenant-female'].forEach(id => { document.getElementById(id).checked = false; });
+        document.getElementById('tenant-any').checked = true;
+      }
     }
   }
   renderTenantSelected();
