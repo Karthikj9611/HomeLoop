@@ -2288,7 +2288,10 @@ main.tab-explore .empty-state{display:none !important}
 .lightbox-thumb.video-thumb{background:#000;display:flex;align-items:center;justify-content:center}
 .lightbox-thumb.video-thumb svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8}
 /* Lightbox video controls: play / pause, seek bar + time, full screen */
-.lightbox-video .vid-bar{bottom:100px;z-index:6;gap:8px;padding:5px 10px}
+.lightbox-video .vid-bar{bottom:12px;z-index:6;gap:8px;padding:5px 10px}
+/* video slide: the control bar sits at the very bottom, BELOW the 1/2 counter (and thumbnails) */
+.lightbox-counter{display:none !important}   /* the "1 / 2" pill is removed (desktop + mobile) */
+.lightbox-stage.lb-video-on .lightbox-thumbs{bottom:64px}
 .lightbox-video .vid-bar .vid-toggle{position:static;transform:none;width:32px;height:32px;flex-shrink:0;border:0;background:transparent;margin:0}
 .lightbox-video .vid-bar .vid-toggle svg{width:18px;height:18px}
 .lb-fsbtn{width:32px;height:32px;flex-shrink:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -2297,8 +2300,6 @@ main.tab-explore .empty-state{display:none !important}
 .lightbox-video:-webkit-full-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
 .lightbox-video:fullscreen .vid-bar,.lightbox-video:-webkit-full-screen .vid-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 @media (max-width:600px){
-  .lightbox-thumbs{display:none}
-  .lightbox-video .vid-bar{bottom:58px}
   /* Mobile: taller video box (portrait videos fill the screen, landscape ones are letterboxed) */
   .lightbox-video{width:94vw;aspect-ratio:auto;height:min(78vh,167vw);max-height:none}
   /* Mobile: close + download sit in the top-right corner of the screen (above the photo), not on top of it */
@@ -12584,8 +12585,23 @@ function lightboxBuildVideoControls() {
     + (isFile ? '<input type="range" class="vid-seek" min="0" max="1000" value="0" step="1" aria-label="Seek" oninput="vidSeek(this)"><span class="vid-time">0:00 / 0:00</span>' : '<span style="flex:1"></span>')
     + (canFs ? '<button type="button" class="lb-fsbtn" aria-label="Full screen" title="Full screen" onclick="lightboxToggleFullscreen(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' : '');
   wrap.appendChild(bar);
-  if (isFile) vidTick(m);
+  if (isFile) { vidTick(m); m.addEventListener('loadedmetadata', lightboxFitVideoBar); }
+  lightboxFitVideoBar();
 }
+// Keep the control bar exactly as wide as the VISIBLE video (not the whole black box). Embeds (YouTube/Vimeo) fill the box, so they keep full width.
+function lightboxFitVideoBar() {
+  const box = document.getElementById('lightboxVideo');
+  const bar = box && box.querySelector('.lb-vbar'); if (!bar) return;
+  const m = box.querySelector('video.vid-media');
+  if (!m || !m.videoWidth || !m.videoHeight) { bar.style.cssText = ''; return; }
+  const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
+  const sc = Math.min(bw / m.videoWidth, bh / m.videoHeight);
+  const vw = Math.min(bw, Math.max(220, Math.round(m.videoWidth * sc)));   // never narrower than the controls need
+  bar.style.boxSizing = 'border-box'; bar.style.left = '50%'; bar.style.right = 'auto';
+  bar.style.transform = 'translateX(-50%)'; bar.style.width = Math.max(0, vw - 24) + 'px';
+}
+window.addEventListener('resize', lightboxFitVideoBar);
+['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(lightboxFitVideoBar, 120); }); });
 function lightboxExitFullscreen() {
   try {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -12703,6 +12719,7 @@ function renderLightbox() {
     : '';
   updateLightboxDl(isVideo, lockedIdx);
   if (isVideo && !vidLocked) lightboxBuildVideoControls();
+  { const _st = document.querySelector('.lightbox-stage'); if (_st) _st.classList.toggle('lb-video-on', !!(isVideo && !vidLocked)); }
   preloadLightboxNeighbors();
 }
 
