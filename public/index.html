@@ -1438,6 +1438,11 @@ main.tab-explore .empty-state{display:none !important}
 .viewer-owner .prop-action-compare,
 .viewer-owner:not(.viewer-agent):not(.viewer-ownerpub) .prop-icon-call,
 .viewer-owner:not(.viewer-agent):not(.viewer-ownerpub) .prop-icon-wa{display:none !important} /* HomeLoop agent accounts (Public call) keep the card Call icon */
+/* Property cards: only View + Shortlist on the right — Call / WhatsApp / Navigate (and the spacer slot) are hidden. Delete this rule to bring them back. */
+.prop-card .prop-right-badges .prop-icon-call,
+.prop-card .prop-right-badges .prop-icon-wa,
+.prop-card .prop-right-badges .prop-icon-nav,
+.prop-card .prop-right-badges .prop-icon-slot{display:none !important}
 /* Rent tab: Promoted listings slide horizontally instead of wrapping into a grid. */
 #promotedSection{position:relative}
 .prop-grid.promo-slider{display:flex;grid-template-columns:none;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;scroll-behavior:auto;scroll-padding-left:20px;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:4px;padding-bottom:10px}
