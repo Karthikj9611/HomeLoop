@@ -3807,6 +3807,12 @@ function cloudinaryEnabled() {
   return !!cloudinaryConfig()
     && typeof fetch === 'function' && typeof FormData === 'function' && typeof Blob === 'function';
 }
+// Today's date (India time) as YYYY-MM-DD — new uploads go into a per-day sub-folder, e.g. HomeLoop/images/2026-12-01
+// (Cloudinary creates the folder automatically on the first upload of the day).
+function cloudinaryDayFolder(base) {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return `${base}/${day}`;
+}
 async function cloudinaryUpload(buffer, { resourceType = 'image', folder = 'HomeLoop', contentType = 'application/octet-stream' } = {}) {
   const { cloud, key, secret } = cloudinaryConfig();
   const timestamp = Math.floor(Date.now() / 1000);
@@ -3854,7 +3860,7 @@ app.post('/api/upload-images', uploadLimiter, attachUserIfPresent, upload.array(
 
       if (cloudinaryEnabled()) {
         try {
-          const r = await cloudinaryUpload(webpBuffer, { resourceType: 'image', folder: 'HomeLoop/images', contentType: 'image/webp' });
+          const r = await cloudinaryUpload(webpBuffer, { resourceType: 'image', folder: cloudinaryDayFolder('HomeLoop/images'), contentType: 'image/webp' });
           urls.push(r.secure_url);
           continue;
         } catch (cErr) { console.error('Cloudinary image upload failed, falling back to MongoDB:', cErr.message); }
@@ -3926,7 +3932,7 @@ app.post('/api/upload-video', videoUploadLimiter, requireUser, requireOwner, upl
 
     if (cloudinaryEnabled()) {
       try {
-        const r = await cloudinaryUpload(file.buffer, { resourceType: 'video', folder: 'HomeLoop/videos', contentType: file.mimetype });
+        const r = await cloudinaryUpload(file.buffer, { resourceType: 'video', folder: cloudinaryDayFolder('HomeLoop/videos'), contentType: file.mimetype });
         return res.status(201).json({ message: 'Video uploaded successfully', url: r.secure_url });
       } catch (cErr) { console.error('Cloudinary video upload failed, falling back to GridFS:', cErr.message); }
     }

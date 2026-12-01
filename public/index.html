@@ -3779,6 +3779,10 @@ main.tab-explore .empty-state{display:none !important}
 .media-info-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .media-info-btn:hover,.media-info-btn[aria-expanded="true"]{background:rgba(240,80,110,.12);transform:scale(1.08)}
 .add-modal.view-mode #videoChooseHint,.add-modal.view-mode #videoOrDivider{display:none}
+/* Video Link (+ the OR divider) hidden for now — only Video Tour upload/record is shown. Remove this line to bring it back. */
+#driveLinkGroup,#videoOrDivider{display:none!important}
+/* Video Tour text box hidden too — video is added with the Upload / Record buttons (the box still stores the video address behind the scenes). */
+#f-videoUrl{display:none!important}
 .video-choose-hint{font-size:12px;color:var(--text-3);margin:0 0 10px;line-height:1.45}
 .video-choose-hint b{color:var(--text-2);font-weight:700}
 .video-or-divider{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--text-3);font-size:11px;font-weight:800;letter-spacing:.12em}
@@ -22525,6 +22529,7 @@ document.addEventListener('click', function(e) {
    treats an uploaded video exactly like a pasted link.
 ═══════════════════════════════════════════════ */
 const LISTING_IMAGE_MAX_MB = 10; // keep in sync with the image upload limit in server.js
+const LISTING_IMAGE_MAX_COUNT = 10; // max photos per listing
 /* "i" icon beside the Video / Image labels: opens the shared popup (same look as the confirm dialogs) with the accepted formats and size limits. */
 function toggleMediaInfo(ev, kind) {
   if (ev) { ev.preventDefault(); ev.stopPropagation(); }
@@ -22536,7 +22541,7 @@ function toggleMediaInfo(ev, kind) {
        ['Tip', 'Use Record or upload from your gallery. Keep it short so it uploads quickly.']]
     : [['Formats', 'JPG, PNG, WebP, GIF, HEIC / HEIF'],
        ['Max size', LISTING_IMAGE_MAX_MB + ' MB per photo'],
-       ['Limit', 'Add as many photos as you need'],
+       ['Limit', 'Up to ' + LISTING_IMAGE_MAX_COUNT + ' photos per listing'],
        ['Tip', 'The first photo is the cover shown on cards. Drag photos to reorder.']];
   showConfirmDialog({
     title: isVideo ? 'Video requirements' : 'Photo requirements',
@@ -22880,9 +22885,18 @@ function fImgPointerUp() {
   if (!moved) openFormImagePreview(from); // a plain tap/click (no drag) → view the image full size
 }
 async function addImagesFromFiles(input) {
-  const files = Array.from(input.files || []);
+  let files = Array.from(input.files || []);
   input.value = '';
   if (!files.length) return;
+
+  // Max 10 property images per listing.
+  const MAX_LISTING_IMAGES = LISTING_IMAGE_MAX_COUNT;
+  const room = MAX_LISTING_IMAGES - fImages.length;
+  if (room <= 0) { showToast('You can add up to ' + MAX_LISTING_IMAGES + ' images only.', 'warning'); return; }
+  if (files.length > room) {
+    showToast('Only ' + MAX_LISTING_IMAGES + ' images are allowed — added the first ' + room + '.', 'warning');
+    files = files.slice(0, room);
+  }
 
   const hint = document.getElementById('fImgHint');
   if (hint) hint.textContent = 'Uploading…';
