@@ -2289,6 +2289,9 @@ main.tab-explore .empty-state{display:none !important}
 .lightbox-thumb.video-thumb svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8}
 @media (max-width:600px){
   .lightbox-thumbs{display:none}
+  /* Mobile: close + download sit in the top-right corner of the screen (above the photo), not on top of it */
+  .lightbox-close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}
+  .lightbox-dl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:60px}
 }
 
 /* ─── Recently Viewed ──────────────────────────── */
