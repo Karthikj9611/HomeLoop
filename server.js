@@ -581,8 +581,9 @@ app.post('/api/user/signup', userAuthLimiter, async (req, res) => {
 
     if (!firstName || !String(firstName).trim()) return res.status(400).json({ message: 'First name is required' });
     // Names: English letters only (no spaces/digits/specials); first name 3–30 letters, last name optional (max 30).
-    if (!/^[A-Za-z]{3,30}$/.test(String(firstName).trim())) return res.status(400).json({ message: 'Please enter a valid first name' });
-    if (lastName && String(lastName).trim() && !/^[A-Za-z]{1,30}$/.test(String(lastName).trim())) return res.status(400).json({ message: 'Please enter a valid last name' });
+    if (!/^[A-Za-z]{1,30}$/.test(String(firstName).trim())) return res.status(400).json({ message: 'Please enter a valid name' });
+    // Full-name signup: everything after the first word is sent as lastName (letters + single spaces allowed).
+    if (lastName && String(lastName).trim() && !/^[A-Za-z]+( [A-Za-z]+)*$/.test(String(lastName).trim())) return res.status(400).json({ message: 'Please enter a valid name' });
     // Email is optional — only validated when provided.
     const hasEmail = !!(email && String(email).trim());
     if (hasEmail) {
@@ -594,7 +595,7 @@ app.post('/api/user/signup', userAuthLimiter, async (req, res) => {
 
     const pwErr = passwordProblem(password);
     if (pwErr) return res.status(400).json({ message: pwErr });
-    if (password !== confirmPassword) return res.status(400).json({ message: 'Passwords do not match' });
+    if (confirmPassword !== undefined && password !== confirmPassword) return res.status(400).json({ message: 'Passwords do not match' });
 
     const cleanAccountType = (accountType === 'owner' || accountType === 'pg' || accountType === 'broker' || accountType === 'builder') ? accountType : 'customer';
 
@@ -625,7 +626,7 @@ app.post('/api/user/signup', userAuthLimiter, async (req, res) => {
     const userId = await nextSequenceId('USER');
     const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
     const cleanFirstName = capFirst(String(firstName).trim());
-    const cleanLastName = lastName ? capFirst(String(lastName).trim()) : '';
+    const cleanLastName = lastName ? String(lastName).trim().split(' ').map(capFirst).join(' ') : '';
     const name = `${cleanFirstName} ${cleanLastName}`.trim();
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({

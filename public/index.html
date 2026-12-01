@@ -8704,15 +8704,9 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       </div>
       -->
       <div id="authSignupNameField" style="display:none">
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">First name <span style="color:var(--brand)">*</span></label>
-            <input class="form-input" type="text" id="auth-firstname" maxlength="30" autocomplete="given-name" oninput="sanitizeNameInput(this); saveSignupDraft()" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Last name</label>
-            <input class="form-input" type="text" id="auth-lastname" maxlength="30" autocomplete="family-name" oninput="sanitizeNameInput(this); saveSignupDraft()" />
-          </div>
+        <div class="form-group">
+          <label class="form-label">Full name <span style="color:var(--brand)">*</span></label>
+          <input class="form-input" type="text" id="auth-firstname" maxlength="60" autocomplete="name" oninput="sanitizeFullNameInput(this); saveSignupDraft()" />
         </div>
       </div>
       <div id="authLoginContactField">
@@ -8733,17 +8727,13 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
           </div>
           <div class="form-group">
             <label class="form-label">Email</label>
-            <input class="form-input" type="email" id="auth-email" oninput="saveSignupDraft()" />
+            <input class="form-input" type="email" id="auth-email" name="signup-optional-email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Optional" oninput="saveSignupDraft()" />
           </div>
         </div>
-        <div class="form-row">
+        <div class="form-row" style="grid-template-columns:1fr !important">
           <div class="form-group">
             <label class="form-label">Password <span style="color:var(--brand)">*</span></label>
-            <div class="pw-wrap"><input class="form-input" type="password" id="auth-password" minlength="6" maxlength="72" autocomplete="new-password" /><button type="button" class="pw-eye" onclick="togglePw(this,'signup')" aria-label="Show or hide password" tabindex="-1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Retype password <span style="color:var(--brand)">*</span></label>
-            <div class="pw-wrap"><input class="form-input" type="password" id="auth-confirm-password" minlength="6" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitAuth()" /><button type="button" class="pw-eye" onclick="togglePw(this,'signup')" aria-label="Show or hide password" tabindex="-1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+            <div class="pw-wrap"><input class="form-input" type="password" id="auth-password" minlength="6" maxlength="72" autocomplete="new-password" onkeydown="if(event.key==='Enter')submitAuth()" /><button type="button" class="pw-eye" onclick="togglePw(this,'signup')" aria-label="Show or hide password" tabindex="-1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
           </div>
         </div>
       </div>
@@ -18541,7 +18531,6 @@ const SIGNUP_DRAFT_KEY = 'homeloop_signup_draft';
 function saveSignupDraft() {
   const draft = {
     firstName:  document.getElementById('auth-firstname').value,
-    lastName:   document.getElementById('auth-lastname').value,
     email:      document.getElementById('auth-email').value,
     mobile:     document.getElementById('auth-mobile').value,
     accountType: selectedAccountType,
@@ -18556,8 +18545,7 @@ function restoreSignupDraft() {
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem(SIGNUP_DRAFT_KEY) || 'null'); } catch (err) { draft = null; }
 
-  document.getElementById('auth-firstname').value = (draft && draft.firstName) || '';
-  document.getElementById('auth-lastname').value  = (draft && draft.lastName)  || '';
+  document.getElementById('auth-firstname').value = (draft && (`${draft.firstName || ''} ${draft.lastName || ''}`.trim())) || '';
   document.getElementById('auth-email').value     = (draft && draft.email)     || '';
   document.getElementById('auth-mobile').value    = (draft && draft.mobile)    || '';
 
@@ -18598,7 +18586,7 @@ window.addEventListener('load', () => {
 
 // Eye button: shows/hides the password. On signup ('signup') it flips both fields together.
 function togglePw(btn, target) {
-  const ids = target === 'signup' ? ['auth-password', 'auth-confirm-password'] : [target];
+  const ids = target === 'signup' ? ['auth-password'] : [target];
   const show = document.getElementById(ids[0]).type === 'password';
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.type = show ? 'text' : 'password'; });
   btn.style.color = show ? 'var(--brand)' : '';
@@ -18630,23 +18618,21 @@ async function submitAuth() {
       return;
     }
     const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
-    const firstName       = capFirst(document.getElementById('auth-firstname').value.trim());
-    const lastName        = capFirst(document.getElementById('auth-lastname').value.trim());
+    const fullNameVal     = document.getElementById('auth-firstname').value.trim().replace(/\s+/g, ' ');
+    const firstName       = capFirst(fullNameVal.split(' ')[0] || '');
+    const lastName        = fullNameVal.split(' ').slice(1).map(capFirst).join(' ').slice(0, 30).trim();
     const email            = document.getElementById('auth-email').value.trim();
     const mobile            = document.getElementById('auth-mobile').value.trim();
 
-    if (!firstName) { showToast("Please enter your first name.", 'warning'); return; }
-    if (!isValidName(firstName, 3)) { showToast("Please enter a valid first name.", 'warning'); return; }
-    if (lastName && !isValidName(lastName)) { showToast("Please enter a valid last name.", 'warning'); return; }
+    if (!fullNameVal) { showToast("Please enter your full name.", 'warning'); return; }
+    if (!/^[A-Za-z]+( [A-Za-z]+)*$/.test(fullNameVal) || fullNameVal.replace(/ /g, '').length < 3) { showToast("Please enter a valid full name.", 'warning'); return; }
     if (email && !/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/.test(email)) { showToast("Please enter a valid email address.", 'warning'); return; }
     if (!mobile) { showToast("Please enter your mobile number.", 'warning'); return; }
     if (!isValidIndianMobile(mobile)) { showToast("Please enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.", 'warning'); return; }
     const password        = document.getElementById('auth-password').value;
-    const confirmPassword = document.getElementById('auth-confirm-password').value;
+    const confirmPassword = password; // no retype field any more
     if (!password) { showToast("Please enter a password.", 'warning'); return; }
     if (password.length < 6) { showToast("Password must be at least 6 characters.", 'warning'); return; }
-    if (!confirmPassword) { showToast("Please retype your password.", 'warning'); return; }
-    if (password !== confirmPassword) { showToast("Passwords do not match.", 'warning'); return; }
     body = { firstName, lastName, email, mobile, password, confirmPassword, accountType: selectedAccountType, profilePic: authProfilePicUrl || null };
   }
 
@@ -18778,7 +18764,7 @@ async function resendSignupOtp() {
 // pending — prevents editing the email (or anything else) out from under a
 // code that's already been sent for the original details.
 function setSignupFieldsDisabled(disabled) {
-  ['auth-firstname', 'auth-lastname', 'auth-email', 'auth-mobile'].forEach(id => {
+  ['auth-firstname', 'auth-email', 'auth-mobile'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = disabled;
   });
@@ -18803,7 +18789,7 @@ function backToSignupForm() {
   restoreSignupDraft();
   document.getElementById('authSignupOtpField').style.display = 'none';
   setSignupFieldsDisabled(false);
-  ['auth-password', 'auth-confirm-password', 'auth-login-password'].forEach(id => { const el = document.getElementById(id); if (el) { el.value = ''; el.type = 'password'; } });
+  ['auth-password', 'auth-login-password'].forEach(id => { const el = document.getElementById(id); if (el) { el.value = ''; el.type = 'password'; } });
   document.querySelectorAll('#authModal .pw-eye').forEach(b => { b.style.color = ''; });
   const isLogin = document.getElementById('authTabLogin')?.classList.contains('active');
   document.getElementById('authModalTitle').textContent = isLogin ? 'Welcome back' : 'Create your account';
@@ -23926,6 +23912,11 @@ function sanitizeMobileInput(el) {
 function sanitizeNameInput(el) {
   let v = el.value.replace(/[^A-Za-z]/g, '').slice(0, 30);
   el.value = v.charAt(0).toUpperCase() + v.slice(1); // first letter always capital
+}
+/* Full name: letters and single spaces, each word capitalised. */
+function sanitizeFullNameInput(el) {
+  let v = el.value.replace(/[^A-Za-z ]/g, '').replace(/^ +/, '').replace(/ {2,}/g, ' ').slice(0, 60);
+  el.value = v.replace(/(^|\s)([a-z])/g, (m, sp, ch) => sp + ch.toUpperCase());
 }
 function isValidName(v, min) { return new RegExp('^[A-Za-z]{' + (min || 1) + ',30}$').test((v || '').trim()); }
 
