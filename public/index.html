@@ -2256,11 +2256,11 @@ main.tab-explore .empty-state{display:none !important}
 .lightbox-video iframe,
 .lightbox-video video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .lightbox-video .video-slide-fallback{color:#fff}
-.lightbox-dl{position:absolute;top:10px;right:56px;z-index:5;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid #fff;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lightbox-dl{position:absolute;top:12px;right:60px;z-index:5;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.6);border:1.5px solid #fff;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .lightbox-dl:hover{background:rgba(0,0,0,.8)}
 .lightbox-dl svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2}
 .lightbox-close{
-  position:absolute;top:10px;right:10px;z-index:5;
+  position:absolute;top:12px;right:12px;z-index:5;
   width:38px;height:38px;border-radius:50%;
   background:var(--brand);border:1.5px solid #fff;
   display:flex;align-items:center;justify-content:center;
@@ -12666,7 +12666,8 @@ function lightboxCurrentFileUrl() {
   } else {
     u = lightboxImgs[lightboxIdx - _vo] || '';
   }
-  return /^\/(uploads|videos)\/[A-Za-z0-9._-]+$/.test(u) ? u : ''; // only files stored on this site
+  // files stored on this site, or on Cloudinary (uploads go there when CLOUDINARY_URL is set on the server)
+  return (/^\/(uploads|videos)\/[A-Za-z0-9._-]+$/.test(u) || /^https:\/\/res\.cloudinary\.com\//.test(u)) ? u : '';
 }
 function updateLightboxDl(isVideo, lockedIdx) {
   const b = document.getElementById('lightboxDl');
@@ -12677,6 +12678,12 @@ async function lightboxDownload() {
   if (!isAgentViewer()) { showToast('Only agent accounts can download.', 'warning'); return; }
   const u = lightboxCurrentFileUrl();
   if (!u) return;
+  if (/^https:\/\/res\.cloudinary\.com\//.test(u)) {   // Cloudinary: fl_attachment makes it download instead of play
+    const a = document.createElement('a');
+    a.href = u.replace('/upload/', '/upload/fl_attachment/'); a.download = ''; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }
   try {
     const res = await fetch(u + '?download=1', { headers: userAuthHeaders() });
     if (!res.ok) { let m = ''; try { m = (await res.json()).message; } catch (e) {} throw new Error(m || 'Download failed'); }
@@ -16670,7 +16677,8 @@ function closeDetail() {
     document.getElementById('viewActionsRow2').style.display = 'none';
     document.getElementById('viewCloneBtn').style.display = 'none';
     document.getElementById('viewEditBtn').style.display = 'none';
-    { const _vb = document.getElementById('viewBookedBtn'); if (_vb) _vb.style.display = 'none'; }
+    // Agent-only view buttons must not leak into the listing form (clone / edit / new): a clone is a brand-new listing.
+    ['viewBookedBtn', 'viewVerifyBtn', 'viewOwnerWaBtn', 'viewPromoteBtn', 'viewPriorityBtn'].forEach(function (bid) { const _b = document.getElementById(bid); if (_b) _b.style.display = 'none'; });
     document.getElementById('viewActionsFooter').style.display = 'none';
     clearDeepLinkUrl();
   });
