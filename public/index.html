@@ -5515,6 +5515,7 @@ main.tab-explore .empty-state{display:none !important}
   padding:10px 12px;margin-top:8px;min-height:42px;
   display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;align-items:start;
 }
+@media (min-width:900px){.am-selected-box{grid-template-columns:repeat(4,minmax(0,1fr))}} /* desktop: 4 per row */
 .am-tag{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   background:var(--brand-light);color:var(--brand);
@@ -8347,6 +8348,65 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     </div>
     </div>
 
+    <!-- ===== 7. AMENITIES ===== -->
+    <div id="addAmenitiesSection">
+    <div class="lm-section">✨ Amenities</div>
+    <div class="form-group" id="amSelectFormGroup">
+      <label class="form-label">Select Amenities</label>
+      <div class="am-dd" id="amDropdown">
+        <button type="button" class="am-dd-trigger" onclick="toggleAmDropdown(event)">
+          <span><span class="am-dd-count" id="amDdCount" style="display:none">0</span><span id="amDdLabel"></span></span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="am-dd-panel" id="amDdPanel">
+          <div class="am-dd-actions">
+            <button type="button" class="am-dd-action-btn" onclick="amSelectAll()">Select all</button>
+            <button type="button" class="am-dd-action-btn am-dd-action-clear" onclick="amClearAll()">Clear all</button>
+          </div>
+          <div class="am-dd-grid">
+            <label class="am-dd-item"><input type="checkbox" id="am-ac" onchange="onAmCheck()"/> AC <input type="number" id="f-acUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-balcony" onchange="onAmCheck()"/> Balcony <input type="number" id="f-balconyUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-bed" onchange="onAmCheck()"/> Bed &amp; mattress <input type="number" id="f-bedUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-security" onchange="onAmCheck()"/> CCTV <input type="number" id="f-securityUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-chimney" onchange="onAmCheck()"/> Chimney <input type="number" id="f-chimneyUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-wardrobe" onchange="onAmCheck()"/> Cupboards <input type="number" id="f-wardrobeUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-lift" onchange="onAmCheck()"/> Elevator <input type="number" id="f-liftUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-garden" onchange="onAmCheck()"/> Garden <input type="number" id="f-gardenUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-geyser" onchange="onAmCheck()"/> Geyser <input type="number" id="f-geyserUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-gym" onchange="onAmCheck()"/> Gym <input type="number" id="f-gymUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-laundry" onchange="onAmCheck()"/> Laundry <input type="number" id="f-laundryUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-meals" onchange="onAmCheck()"/> Meals included <input type="number" id="f-mealsUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-microwave" onchange="onAmCheck()"/> Microwave <input type="number" id="f-microwaveUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-pipedgas" onchange="onAmCheck()"/> Piped gas connection <input type="number" id="f-pipedgasUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-power" onchange="onAmCheck()"/> Power backup <input type="number" id="f-powerUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-fridge" onchange="onAmCheck()"/> Refrigerator <input type="number" id="f-fridgeUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-ro" onchange="onAmCheck()"/> RO water filter <input type="number" id="f-roUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-sofa" onchange="onAmCheck()"/> Sofa <input type="number" id="f-sofaUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-washing" onchange="onAmCheck()"/> Washing machine <input type="number" id="f-washingUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+            <label class="am-dd-item"><input type="checkbox" id="am-wifi" onchange="onAmCheck()"/> Wi-Fi <input type="number" id="f-wifiUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label class="form-label">Selected Amenities</label>
+        <button type="button" id="amClearAllSelected" onclick="amClearEverything()" style="display:none;background:none;border:0;padding:0 2px;color:#d62839;font-weight:700;font-size:13px;cursor:pointer">Clear all</button>
+      </div>
+      <div class="am-selected-box" id="amSelectedBox">
+        <span class="am-selected-empty" id="amSelectedEmpty">No amenities selected yet</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Additional Amenities</label>
+      <input type="hidden" id="f-amenities-extra"/>
+      <div style="display:flex;gap:8px;align-items:stretch">
+        <input class="form-input" type="text" id="f-amenities-extra-typing" style="flex:1;min-width:0" autocapitalize="words" autocomplete="off" oninput="onAmExtraInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();commitAmExtra();}"/>
+        <button type="button" id="amExtraAddBtn" onclick="commitAmExtra()" style="flex:0 0 auto;padding:0 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#ff8a5c,#e0345a);color:#fff;font-weight:700;font-size:14px;cursor:pointer">Add</button>
+      </div>
+    </div>
+    </div>
+
     <!-- ===== 6. STATUS-SPECIFIC SECTIONS ===== -->
 
     <!-- FOR RENT extras -->
@@ -8470,57 +8530,6 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       </div>
     </div>
 
-    <!-- ===== 7. AMENITIES ===== -->
-    <div id="addAmenitiesSection">
-    <div class="lm-section">✨ Amenities</div>
-    <div class="form-group" id="amSelectFormGroup">
-      <label class="form-label">Select Amenities</label>
-      <div class="am-dd" id="amDropdown">
-        <button type="button" class="am-dd-trigger" onclick="toggleAmDropdown(event)">
-          <span><span class="am-dd-count" id="amDdCount" style="display:none">0</span><span id="amDdLabel"></span></span>
-          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="am-dd-panel" id="amDdPanel">
-          <div class="am-dd-actions">
-            <button type="button" class="am-dd-action-btn" onclick="amSelectAll()">Select all</button>
-            <button type="button" class="am-dd-action-btn am-dd-action-clear" onclick="amClearAll()">Clear all</button>
-          </div>
-          <div class="am-dd-grid">
-            <label class="am-dd-item"><input type="checkbox" id="am-ac" onchange="onAmCheck()"/> AC <input type="number" id="f-acUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-balcony" onchange="onAmCheck()"/> Balcony <input type="number" id="f-balconyUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-bed" onchange="onAmCheck()"/> Bed &amp; mattress <input type="number" id="f-bedUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-security" onchange="onAmCheck()"/> CCTV <input type="number" id="f-securityUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-chimney" onchange="onAmCheck()"/> Chimney <input type="number" id="f-chimneyUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-wardrobe" onchange="onAmCheck()"/> Cupboards <input type="number" id="f-wardrobeUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-lift" onchange="onAmCheck()"/> Elevator <input type="number" id="f-liftUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-garden" onchange="onAmCheck()"/> Garden <input type="number" id="f-gardenUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-geyser" onchange="onAmCheck()"/> Geyser <input type="number" id="f-geyserUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-gym" onchange="onAmCheck()"/> Gym <input type="number" id="f-gymUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-laundry" onchange="onAmCheck()"/> Laundry <input type="number" id="f-laundryUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-meals" onchange="onAmCheck()"/> Meals included <input type="number" id="f-mealsUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-microwave" onchange="onAmCheck()"/> Microwave <input type="number" id="f-microwaveUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-pipedgas" onchange="onAmCheck()"/> Piped gas connection <input type="number" id="f-pipedgasUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-power" onchange="onAmCheck()"/> Power backup <input type="number" id="f-powerUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-fridge" onchange="onAmCheck()"/> Refrigerator <input type="number" id="f-fridgeUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-ro" onchange="onAmCheck()"/> RO water filter <input type="number" id="f-roUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-sofa" onchange="onAmCheck()"/> Sofa <input type="number" id="f-sofaUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-washing" onchange="onAmCheck()"/> Washing machine <input type="number" id="f-washingUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-            <label class="am-dd-item"><input type="checkbox" id="am-wifi" onchange="onAmCheck()"/> Wi-Fi <input type="number" id="f-wifiUnits" min="1" placeholder="Qty" onclick="event.stopPropagation()"></label>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Selected Amenities</label>
-      <div class="am-selected-box" id="amSelectedBox">
-        <span class="am-selected-empty" id="amSelectedEmpty">No amenities selected yet</span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Additional Amenities <span style="font-weight:400;opacity:.7;font-size:.85em">(separate with commas)</span></label>
-      <input class="form-input" type="text" id="f-amenities-extra" placeholder="e.g. Security, Intercom, Visitor Parking" autocapitalize="words" onblur="capitalizeWordsInput(this)" oninput="capitalizeWordsInput(this)"/>
-    </div>
-    </div>
 
 
     <!-- ===== 8. MEDIA & DESCRIPTION ===== -->
@@ -21521,6 +21530,46 @@ function amRemove(id) {
   renderAmSelected();
 }
 
+/* ── Additional amenities: typing a comma turns the typed text into a tag in
+   "Selected Amenities". The hidden #f-amenities-extra keeps the comma-joined
+   list, so saving, editing and drafts work exactly as before. ── */
+function getAmExtraList() {
+  const h = document.getElementById('f-amenities-extra');
+  return h ? (h.value || '').split(',').map(x => x.trim()).filter(Boolean) : [];
+}
+function setAmExtraList(list) {
+  const h = document.getElementById('f-amenities-extra');
+  if (h) h.value = list.join(', ');
+  renderAmSelected();
+  if (typeof queueListingDraftSave === 'function') queueListingDraftSave();
+}
+function addAmExtraItems(items) {
+  const list = getAmExtraList();
+  items.map(x => x.trim()).filter(Boolean).forEach(x => {
+    if (!list.some(y => y.toLowerCase() === x.toLowerCase())) list.push(x);
+  });
+  setAmExtraList(list);
+}
+function onAmExtraInput(el) {
+  capitalizeWordsInput(el);
+  if (el.value.indexOf(',') === -1) return;
+  const parts = el.value.split(',');
+  const rest = parts.pop();
+  addAmExtraItems(parts);
+  el.value = rest.replace(/^\s+/, '');
+}
+function commitAmExtra() {
+  const el = document.getElementById('f-amenities-extra-typing');
+  if (!el || !el.value.trim()) return;
+  addAmExtraItems(el.value.split(','));
+  el.value = '';
+}
+
+function amClearEverything() {
+  amClearAll();                // standard amenities
+  setAmExtraList([]);          // additional amenities
+}
+
 function renderAmSelected() {
   const box = document.getElementById('amSelectedBox');
   const empty = document.getElementById('amSelectedEmpty');
@@ -21528,12 +21577,18 @@ function renderAmSelected() {
   const ddCount = document.getElementById('amDdCount');
 
   const selected = AM_LIST.filter(([id]) => document.getElementById(id).checked);
+  const extras = getAmExtraList();
 
+  const _clr = document.getElementById('amClearAllSelected');
+  if (_clr) _clr.style.display = (selected.length || extras.length) ? '' : 'none';
   box.querySelectorAll('.am-tag').forEach(t => t.remove());
-  if (!selected.length) {
+  if (!selected.length && !extras.length) {
     empty.style.display = '';
   } else {
     empty.style.display = 'none';
+    // Standard amenities first (A–Z), then the additional ones in the order they were added
+    const items = [];
+    const extraItems = extras.map(name => ({ text: name, remove: () => setAmExtraList(getAmExtraList().filter(x => x.toLowerCase() !== name.toLowerCase())) }));
     selected.forEach(([id, label, unitId]) => {
       let text = label;
       if (unitId) {
@@ -21541,10 +21596,17 @@ function renderAmSelected() {
         const qty = u ? u.value.trim() : '';
         if (qty && parseInt(qty) > 1) text += ' ×' + qty; // only shown for old listings that already had a quantity
       }
+      items.push({ text, sortKey: label, remove: () => amRemove(id) });
+    });
+    items.sort((a, b) => (a.sortKey || a.text).localeCompare(b.sortKey || b.text, undefined, { sensitivity: 'base' }));
+    items.push(...extraItems);
+    items.forEach(it => {
       const tag = document.createElement('span');
       tag.className = 'am-tag';
-      tag.innerHTML = '<span>' + text + '</span><button type="button" class="am-tag-remove" aria-label="Remove">✕</button>';
-      tag.querySelector('.am-tag-remove').onclick = function() { amRemove(id); };
+      const lbl = document.createElement('span'); lbl.textContent = it.text;
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'am-tag-remove'; rm.setAttribute('aria-label', 'Remove'); rm.textContent = '✕';
+      rm.onclick = it.remove;
+      tag.appendChild(lbl); tag.appendChild(rm);
       box.appendChild(tag);
     });
   }
@@ -23266,7 +23328,7 @@ const OPTIONAL_FIELD_IDS = new Set([
   'f-title', 'f-address',   // Building Address is optional
   'f-latitude', 'f-longitude',
   'f-imgFileInput', 'f-imgCameraInput',
-  'f-amenities-extra', 'f-desc',   // description is optional
+  'f-amenities-extra', 'f-amenities-extra-typing', 'f-desc',   // description is optional
   'f-videoUrl', 'f-driveLink', 'f-videoFileInput', 'f-videoCameraInput', 'f-age', 'f-area',
   'f-ownerAltPhone', 'f-ownerCaretakerPhone', 'f-ownerEmail', 'f-areaType', 'f-maxPersons', 'f-kitchenType',   // optional
   'f-maintenance', 'f-leaseMaintenance',
@@ -23630,6 +23692,7 @@ function buildListingPayload() {
     }
     return label;
   });
+  commitAmExtra(); // anything still typed (no comma yet) is added too
   const amenitiesExtra = gv('f-amenities-extra');
 
   const images = fImages.slice();
