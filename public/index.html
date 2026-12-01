@@ -8678,6 +8678,8 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
             <option value="builder">Builder</option>
             -->
           </select>
+          <button type="button" class="auth-dd-btn" id="authTypeBtn" aria-haspopup="listbox" aria-expanded="false"><span id="authTypeBtnText">Select one</span></button>
+          <div class="auth-dd-menu" id="authTypeMenu" role="listbox" hidden></div>
         </div>
         <div class="field-error-text" id="authTypeError" style="display:none;margin:-10px 0 12px">Please select whether you're a tenant or a property owner</div>
       </div>
@@ -8727,7 +8729,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
           </div>
           <div class="form-group">
             <label class="form-label">Email</label>
-            <input class="form-input" type="email" id="auth-email" name="signup-optional-email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Optional" oninput="saveSignupDraft()" />
+            <input class="form-input" type="email" id="auth-email" name="signup-optional-email" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="saveSignupDraft()" />
           </div>
         </div>
         <div class="form-row" style="grid-template-columns:1fr !important">
@@ -18471,8 +18473,47 @@ function selectAccountType(type) {
   const _sel = document.getElementById('authTypeSelect'); if (_sel && _sel.value !== type) _sel.value = type || '';
   document.getElementById('authTypeTabsRow').classList.remove('has-error');
   document.getElementById('authTypeError').style.display = 'none';
+  syncAuthTypeDropdown();
   saveSignupDraft();
 }
+
+// Custom dropdown for "I am a" — same look/behaviour on mobile and desktop
+// (opens right under the field instead of the phone's full-screen picker).
+// The hidden <select> stays the source of truth.
+function syncAuthTypeDropdown() {
+  const sel = document.getElementById('authTypeSelect'), btn = document.getElementById('authTypeBtn');
+  const txt = document.getElementById('authTypeBtnText'), menu = document.getElementById('authTypeMenu');
+  if (!sel || !btn || !txt || !menu) return;
+  const cur = sel.options[sel.selectedIndex];
+  const has = !!(cur && cur.value);
+  txt.textContent = cur ? cur.textContent : 'Select one';
+  btn.classList.toggle('is-placeholder', !has);
+  menu.innerHTML = '';
+  Array.from(sel.options).forEach(o => {
+    if (!o.value) return;
+    const it = document.createElement('div');
+    it.className = 'auth-dd-item' + (o.value === sel.value ? ' selected' : '');
+    it.setAttribute('role', 'option'); it.dataset.value = o.value; it.textContent = o.textContent;
+    menu.appendChild(it);
+  });
+}
+function toggleAuthTypeMenu(open) {
+  const btn = document.getElementById('authTypeBtn'), menu = document.getElementById('authTypeMenu');
+  if (!btn || !menu) return;
+  const show = open === undefined ? menu.hidden : open;
+  menu.hidden = !show;
+  btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+}
+document.addEventListener('click', e => {
+  const btn = document.getElementById('authTypeBtn'), menu = document.getElementById('authTypeMenu');
+  if (!btn || !menu) return;
+  if (btn.contains(e.target)) { toggleAuthTypeMenu(); return; }
+  const item = e.target.closest && e.target.closest('#authTypeMenu .auth-dd-item');
+  if (item) { selectAccountType(item.dataset.value); toggleAuthTypeMenu(false); return; }
+  toggleAuthTypeMenu(false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleAuthTypeMenu(false); });
+document.addEventListener('DOMContentLoaded', syncAuthTypeDropdown);
 
 // Signup profile photo — captured live via the front camera or picked from
 // the device. Uploaded immediately (same endpoint as listing photos) and the
@@ -18551,6 +18592,7 @@ function restoreSignupDraft() {
 
   selectedAccountType = (draft && draft.accountType) || null;
   const _sel2 = document.getElementById('authTypeSelect'); if (_sel2) _sel2.value = selectedAccountType || '';
+  syncAuthTypeDropdown();
   document.getElementById('authTypeTabsRow').classList.remove('has-error');
   document.getElementById('authTypeError').style.display = 'none';
 
@@ -26213,6 +26255,20 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
 #authModal #authTypeTabsRow.auth-type-select select{display:block;width:100%;box-sizing:border-box;color:#4a2f27!important;-webkit-text-fill-color:#4a2f27}
 #authModal #authTypeTabsRow.auth-type-select select option{color:#4a2f27!important;font-weight:500;font-size:14px;padding:8px 12px}
 #authModal #authTypeTabsRow.auth-type-select select:has(option[value=""]:checked){color:#9a8580!important;-webkit-text-fill-color:#9a8580}
+
+/* Account-type custom dropdown (replaces the native picker on mobile + desktop) */
+#authModal #authTypeTabsRow.auth-type-select select{position:absolute;inset:0;opacity:0;pointer-events:none;height:100%}
+#authModal .auth-dd-btn{display:block;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;padding:13px 40px 13px 16px;font:inherit;font-size:15px;font-weight:400;color:#d62839;background:#fff;border:1.5px solid #f3dcd2;border-radius:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+#authModal .auth-dd-btn.is-placeholder{color:#9a8580;font-weight:400}
+#authModal .auth-dd-btn:hover,#authModal .auth-dd-btn:focus-visible,#authModal .auth-dd-btn[aria-expanded="true"]{border-color:#f0506e}
+#authModal .auth-dd-btn[aria-expanded="true"]{box-shadow:0 0 0 3px rgba(240,80,110,.14)}
+#authModal .auth-type-select.has-error .auth-dd-btn{border-color:var(--brand)}
+#authModal .auth-dd-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1.5px solid #f3dcd2;border-radius:14px;box-shadow:0 12px 28px rgba(74,47,39,.18);overflow:hidden}
+#authModal .auth-dd-menu[hidden]{display:none}
+#authModal .auth-dd-item{padding:12px 16px;font-size:15px;font-weight:500;color:#4a2f27;cursor:pointer}
+#authModal .auth-dd-item+.auth-dd-item{border-top:1px solid #f7e8e1}
+#authModal .auth-dd-item:hover{background:#fdf0ec}
+#authModal .auth-dd-item.selected{background:#fde7ea;color:#d62839;font-weight:650}
 
 /* Our Charges: WhatsApp button — white with green icon/border */
 #chargesModal .charges-call-shared{background:#fff !important;border:1.5px solid #25d366 !important;color:#16a34a !important;box-shadow:none !important}
