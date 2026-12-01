@@ -18249,7 +18249,7 @@ function isOwnerViewer() {
 /* Owner / PG / builder / broker account whose admin Public call is ON: behaves like a tenant with Public call
    (owner numbers, Call / WhatsApp / Navigate on every listing) instead of being routed to the Coordinator. */
 function ownerPublicCallOn(p) {
-  return isOwnerViewer() && !isAgentViewer() && !!window._ownerPublicCall && !!p && !!p.ownListing &&
+  return isOwnerViewer() && !isAgentViewer() && !!p && !!p.ownListing &&
     !!((p.ownerPhoneCall && p.ownerPhone) || (p.ownerDirectCall && p.ownerAltPhone));
 }
 

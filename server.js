@@ -1952,7 +1952,7 @@ app.get('/api/properties', attachUserIfPresent, async (req, res) => {
       _viewerMobile = (_viewer && _viewer.mobile) ? normalizeMobile(_viewer.mobile) : '';
       _viewerIsAgent = !!(_viewer && _viewer.accountType === 'agent' && _viewer.publicCall); // admin Public call toggle on an agent = works like a subscription, but no plan/filters/subscription record
       // owner / pg / builder / broker with admin Public call ON: call details + navigate on THEIR OWN listings only
-      _viewerOwnerPublic = !!(_viewer && _viewer.publicCall && ACCT_OWNER_SIDE.includes(_viewer.accountType) && _viewer.accountType !== 'agent');
+      _viewerOwnerPublic = !!(_viewer && ACCT_OWNER_SIDE.includes(_viewer.accountType) && _viewer.accountType !== 'agent'); // own listings always behave like Public call (no admin toggle needed)
       _viewerPublicCall = !!(_viewer && _viewer.publicCall && (_viewer.accountType || 'customer') === 'customer');
       // Plan just started but the 1-minute start sweep hasn't switched Public call on yet → treat it as ON now.
       if (_viewer && !_viewerPublicCall && (_viewer.accountType || 'customer') === 'customer' && !_viewer.subscriptionStartHandled) {
