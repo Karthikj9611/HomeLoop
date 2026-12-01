@@ -8232,10 +8232,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
 	  
       <div class="form-group" id="f-floorWrap">
         <label class="form-label">Floor</label>
-        <select class="form-select" id="f-floor">
-          
-          <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
-        </select>
+        <input class="form-input" type="text" inputmode="numeric" pattern="[0-9]*" id="f-floor" maxlength="3" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" />
       </div>
       <div class="form-group" id="f-flatNoWrap">
         <label class="form-label">Flat Number</label>
@@ -8428,7 +8425,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     <div id="addRentSection">
       <div class="lm-section">📅 Availability &amp; Terms</div>
       <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
-        <div class="form-group"><label class="form-label">Notice Period</label><select class="form-select" id="f-noticePeriod"><option>15 Days</option><option>1 Month</option><option>2 Months</option><option selected>3 Months</option></select></div>
+        <div class="form-group"><label class="form-label">Notice Period</label><select class="form-select" id="f-noticePeriod"><option>15 Days</option><option selected>1 Month</option><option>2 Months</option><option>3 Months</option></select></div>
         <div class="form-group"><label class="form-label">Contract Term</label><select class="form-select" id="f-leaseDuration"><option>6 Months</option><option selected>11 Months</option><option>12 Months</option><option>24 Months</option><option>36 Months</option><option>48 Months</option><option>48+ Months</option></select></div>
       </div>
       <div class="lm-section">⚖️ Tenant Rules</div>
@@ -8552,7 +8549,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     <div class="lm-section" id="mediaSectionHeader">📸 Media &amp; Description</div>
     <div class="media-card" id="photoCard"><div class="media-card-title">🖼️ Photos</div>
     <div class="form-group" id="imgFormGroup">
-      <label class="form-label">Property Images<button type="button" class="media-info-btn" aria-label="Image upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'image')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <label class="form-label">Property Images <span style="color:var(--brand)">*</span><button type="button" class="media-info-btn" aria-label="Image upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'image')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
       <div class="img-row" id="imgAddControls">
         <div class="img-btns">
           <button type="button" class="img-btn-sec" onclick="document.getElementById('f-imgFileInput').click()">📁 Upload</button>
@@ -8568,17 +8565,17 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     </div>
     <div class="media-card" id="videoCard"><div class="media-card-title">🎬 Video</div>
     <div class="form-group" id="driveLinkGroup">
-      <label class="form-label">Video Link<button type="button" class="media-info-btn" aria-label="Video link info" aria-expanded="false" onclick="toggleMediaInfo(event,'link')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
-      <input class="form-input" type="text" inputmode="url" id="f-driveLink" onpaste="setTimeout(handleDriveLinkInput,0)" onchange="handleDriveLinkInput()" />
+      <label class="form-label">Video Link <span style="color:var(--brand)">*</span><button type="button" class="media-info-btn" aria-label="Video link info" aria-expanded="false" onclick="toggleMediaInfo(event,'link')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <input class="form-input" type="text" inputmode="url" id="f-driveLink" onpaste="setTimeout(handleDriveLinkInput,0)" onchange="handleDriveLinkInput()" oninput="syncVideoMode()" onfocus="syncVideoMode('link')" onblur="syncVideoMode()" />
     </div>
     <div class="video-or-divider" id="videoOrDivider" aria-hidden="true"><span>OR</span></div>
     <div class="form-group" id="videoUrlGroup">
-      <label class="form-label">Video Tour<button type="button" class="media-info-btn" aria-label="Video upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'video')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <label class="form-label">Video Tour <span style="color:var(--brand)">*</span><button type="button" class="media-info-btn" aria-label="Video upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'video')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
       <input class="form-input" type="text" inputmode="url" id="f-videoUrl" oninput="updateVideoUploadUI()" />
       <div class="img-row" id="videoUploadRow" style="margin-top:8px">
         <div class="img-btns">
-          <button type="button" class="img-btn-sec" id="f-videoUploadBtn" onclick="document.getElementById('f-videoFileInput').click()">🎥 Upload</button>
-          <button type="button" class="img-btn-sec" id="f-videoRecordBtn" onclick="document.getElementById('f-videoCameraInput').click()">🔴 Record</button>
+          <button type="button" class="img-btn-sec" id="f-videoUploadBtn" onclick="videoPickStart('f-videoFileInput')">🎥 Upload</button>
+          <button type="button" class="img-btn-sec" id="f-videoRecordBtn" onclick="videoPickStart('f-videoCameraInput')">🔴 Record</button>
           <button type="button" class="img-btn-sec" id="f-videoRemoveBtn" style="display:none" onclick="removeUploadedVideo()">✕ Remove video</button>
         </div>
         <input type="file" id="f-videoFileInput" accept="video/mp4,video/webm,video/quicktime,video/ogg" style="display:none" onchange="uploadListingVideo(this)"/>
@@ -17467,7 +17464,7 @@ function sharePropertyWhatsApp(propId) {
   window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 }
 
-const NOBLANK_SELECT_IDS = ['f-floor', 'f-negotiable', 'f-noticePeriod', 'f-leaseDuration', 'f-petsAllowed', 'f-nonVegAllowed', 'f-leaseDurationVal', 'f-leaseType', 'f-lockInPeriod', 'f-leaseNoticePeriod', 'f-leasePets', 'f-leaseNonVeg', 'f-pgRoomFurnishing', 'f-pgNotice', 'f-pgMeals', 'f-pgFoodType', 'f-pgGateTime', 'f-pgVisitorPolicy', 'f-ss24hrs', 'f-ssCancellation', 'f-ssFurnish', 'f-ssCouples', 'f-sellTotalFloors', 'f-sellBalconies', 'f-sellOwnership', 'f-sellPossession', 'f-sellRera', 'f-sellKhataType', 'f-sellLoanStatus']; // dropdowns without a blank first option — always start on their first choice
+const NOBLANK_SELECT_IDS = ['f-negotiable', 'f-noticePeriod', 'f-leaseDuration', 'f-petsAllowed', 'f-nonVegAllowed', 'f-leaseDurationVal', 'f-leaseType', 'f-lockInPeriod', 'f-leaseNoticePeriod', 'f-leasePets', 'f-leaseNonVeg', 'f-pgRoomFurnishing', 'f-pgNotice', 'f-pgMeals', 'f-pgFoodType', 'f-pgGateTime', 'f-pgVisitorPolicy', 'f-ss24hrs', 'f-ssCancellation', 'f-ssFurnish', 'f-ssCouples', 'f-sellTotalFloors', 'f-sellBalconies', 'f-sellOwnership', 'f-sellPossession', 'f-sellRera', 'f-sellKhataType', 'f-sellLoanStatus']; // dropdowns without a blank first option — always start on their first choice
 /* Security Deposit auto-fill: typing the Monthly Rent fills the deposit with 2 months' rent (rent x 2).
    The deposit stays fully editable — once the user types their own deposit it is left alone (clearing it
    re-enables the auto-fill). Edit / clone / restored drafts keep their saved deposit. Rent listings only. */
@@ -17487,12 +17484,12 @@ function resetListingForm() {
   // Reset all standard inputs/selects/textareas inside the modal
   document.querySelectorAll('#addModal input:not([type="checkbox"]), #addModal select, #addModal textarea').forEach(el => { el.value = ''; });
   NOBLANK_SELECT_IDS.forEach(id => { const el = document.getElementById(id); if (el && el.options.length) el.selectedIndex = 0; });
-  // Re-apply default notice periods (3 Months for Rent/Lease, 15 Days for PG)
+  // Re-apply default notice periods (1 Month for Rent, 3 Months for Lease, 15 Days for PG)
   // which the blanket reset above just cleared back to the placeholder.
   const noticeRent = document.getElementById('f-noticePeriod');
   const noticeLease = document.getElementById('f-leaseNoticePeriod');
   const noticePg = document.getElementById('f-pgNotice');
-  if (noticeRent) noticeRent.value = '3 Months';
+  if (noticeRent) noticeRent.value = '1 Month';
   if (noticeLease) noticeLease.value = '3 Months';
   if (noticePg) noticePg.value = '15 Days';
   // Re-apply default lease durations (11 Months for Rent, 2 Years for Lease)
@@ -17967,7 +17964,7 @@ function applyImportedProperty(p) {
   sv('f-carpark', (isPG || isShortStay) ? '0' : property.car);
   if (isPG) { sv('f-pgBikePark', pg.bike); sv('f-pgCarPark', pg.car); }
   if (isShortStay) { sv('f-ssBikePark', property.bike); sv('f-ssCarPark', property.car); }
-  sv('f-floor', property.floor);
+  sv('f-floor', /^g/i.test(String(property.floor || '').trim()) ? '0' : String(property.floor ?? '').replace(/\D/g, ''));   // numbers only (old "G" / "Ground" -> 0)
   sv('f-flatNo', property.flatNo);
   sv('f-baths', isPG ? '1' : property.bathrooms);
   if (!isPG && !isShortStay) sv('f-toiletType', property.toiletType != null ? property.toiletType : ''); // blank (not the new-listing default) when the saved listing had none
@@ -22657,6 +22654,34 @@ function postFormWithProgress(url, form, headers, onPct) {
 }
 
 /* Video Link field: accepts ANY link. Adds https:// when it is missing, keeps a single link, and tells the user what happened. */
+/* Video: pick ONE way. Using the Video Link hides Video Tour (Upload / Record) and the OR divider; adding a video
+   with Upload / Record hides the Video Link. Both come back when the one in use is empty / removed. */
+/* Upload / Record clicked: hide the Video Link right away; bring it back if the picker is closed with no file chosen. */
+function videoPickStart(inputId) {
+  const inp = document.getElementById(inputId); if (!inp) return;
+  window._videoPicking = true; syncVideoMode();
+  const release = () => {
+    const f = document.getElementById('f-videoFileInput'), c = document.getElementById('f-videoCameraInput');
+    if ((f && f.files && f.files.length) || (c && c.files && c.files.length)) return;   // a file was chosen: the upload takes over
+    window._videoPicking = false; syncVideoMode();
+  };
+  inp.addEventListener('cancel', release, { once: true });
+  window.addEventListener('focus', () => setTimeout(release, 1200), { once: true });
+  inp.click();
+}
+function syncVideoMode(focus) {
+  const link = document.getElementById('f-driveLink'), tour = document.getElementById('f-videoUrl');
+  const linkG = document.getElementById('driveLinkGroup'), tourG = document.getElementById('videoUrlGroup'), or = document.getElementById('videoOrDivider');
+  if (!link || !tour || !linkG || !tourG) return;
+  const hasLink = !!link.value.trim(), hasTour = !!tour.value.trim() || (typeof _videoUploading !== 'undefined' && _videoUploading) || !!window._videoPicking;
+  const linkActive = hasLink || focus === 'link' || document.activeElement === link;
+  const hideTour = linkActive && !hasTour;
+  const hideLink = hasTour && !hasLink;
+  if (hasLink || hasTour) { linkG.classList.remove('has-error'); const em = linkG.querySelector('.field-error-text'); if (em) em.remove(); }
+  tourG.style.display = hideTour ? 'none' : '';
+  linkG.style.display = hideLink ? 'none' : '';
+  if (or) or.style.display = (hideTour || hideLink) ? 'none' : '';
+}
 function normalizeVideoLink(v) {
   let t = String(v || '').trim().split(/[\s,;]+/)[0] || '';
   if (!t) return '';
@@ -22682,6 +22707,7 @@ function handleDriveLinkInput() {
 }
 const CLOUDINARY_VIDEO_RE = /^https:\/\/res\.cloudinary\.com\/[^\/]+\/video\/upload\//i;
 function updateVideoUploadUI() {
+  syncVideoMode();
   const input = document.getElementById('f-videoUrl');
   // A pasted link must be a single URL (no several links separated by space/comma/newline).
   if (input && /[\s,;]/.test(input.value.trim())) {
@@ -23698,6 +23724,16 @@ function validateListingForm() {
   if (imgGroup && isFieldVisible(imgGroup) && (!Array.isArray(fImages) || fImages.length === 0)) {
     setGroupError(imgGroup, 'Please add at least one property image');
     if (!firstErrorEl) firstErrorEl = imgGroup;
+  }
+  // Video — a Video Link OR an uploaded / recorded video is required
+  const vidCard = document.getElementById('videoCard');
+  if (vidCard && isFieldVisible(vidCard)) {
+    const vLink = (document.getElementById('f-driveLink')?.value || '').trim();
+    const vTour = (document.getElementById('f-videoUrl')?.value || '').trim();
+    if (!vLink && !vTour) {
+      setGroupError(document.getElementById('driveLinkGroup'), 'Please add a video link or upload / record a video');
+      if (!firstErrorEl) firstErrorEl = document.getElementById('f-driveLink');
+    }
   }
   // Tenant preference — at least one option must be selected
   const tenantGroup = document.getElementById('tenantFormGroup');

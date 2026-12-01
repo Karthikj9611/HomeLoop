@@ -2508,6 +2508,8 @@ body.pact-hide-booked #propertyTable .pact-booked{display:none!important}
 .media-info-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .media-info-btn:hover,.media-info-btn[aria-expanded="true"]{background:rgba(240,80,110,.12);transform:scale(1.08)}
 .add-modal.view-mode #videoChooseHint,.add-modal.view-mode #videoOrDivider{display:none}
+/* Video Tour text box hidden (same as index.html) — video is added with the Upload / Record buttons (the box still stores the video address behind the scenes). */
+#f-videoUrl{display:none!important}
 .video-choose-hint{font-size:12px;color:var(--text-3);margin:0 0 10px;line-height:1.45}
 .video-choose-hint b{color:var(--text-2);font-weight:700}
 .video-or-divider{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:var(--text-3);font-size:11px;font-weight:800;letter-spacing:.12em}
@@ -5593,10 +5595,7 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
 	  
       <div class="form-group" id="f-floorWrap">
         <label class="form-label">Floor</label>
-        <select class="form-select" id="f-floor">
-          
-          <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
-        </select>
+        <input class="form-input" type="text" inputmode="numeric" pattern="[0-9]*" id="f-floor" maxlength="3" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" />
       </div>
       <div class="form-group" id="f-flatNoWrap">
         <label class="form-label">Flat Number</label>
@@ -5789,7 +5788,7 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
     <div id="addRentSection">
       <div class="lm-section">📅 Availability &amp; Terms</div>
       <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
-        <div class="form-group"><label class="form-label">Notice Period</label><select class="form-select" id="f-noticePeriod"><option>15 Days</option><option>1 Month</option><option>2 Months</option><option selected>3 Months</option></select></div>
+        <div class="form-group"><label class="form-label">Notice Period</label><select class="form-select" id="f-noticePeriod"><option>15 Days</option><option selected>1 Month</option><option>2 Months</option><option>3 Months</option></select></div>
         <div class="form-group"><label class="form-label">Contract Term</label><select class="form-select" id="f-leaseDuration"><option>6 Months</option><option selected>11 Months</option><option>12 Months</option><option>24 Months</option><option>36 Months</option><option>48 Months</option><option>48+ Months</option></select></div>
       </div>
       <div class="lm-section">⚖️ Tenant Rules</div>
@@ -5929,17 +5928,17 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
     </div>
     <div class="media-card" id="videoCard"><div class="media-card-title">🎬 Video</div>
     <div class="form-group" id="driveLinkGroup">
-      <label class="form-label">Video Link</label>
-      <input class="form-input" type="text" inputmode="url" id="f-driveLink" />
+      <label class="form-label">Video Link <span style="color:var(--brand)">*</span><button type="button" class="media-info-btn" aria-label="Video link info" aria-expanded="false" onclick="toggleMediaInfo(event,'link')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <input class="form-input" type="text" inputmode="url" id="f-driveLink" onpaste="setTimeout(handleDriveLinkInput,0)" onchange="handleDriveLinkInput()" oninput="syncVideoMode()" onfocus="syncVideoMode('link')" onblur="syncVideoMode()" />
     </div>
     <div class="video-or-divider" id="videoOrDivider" aria-hidden="true"><span>OR</span></div>
     <div class="form-group" id="videoUrlGroup">
-      <label class="form-label">Video Tour<button type="button" class="media-info-btn" aria-label="Video upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'video')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <label class="form-label">Video Tour <span style="color:var(--brand)">*</span><button type="button" class="media-info-btn" aria-label="Video upload info" aria-expanded="false" onclick="toggleMediaInfo(event,'video')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
       <input class="form-input" type="text" inputmode="url" id="f-videoUrl" oninput="updateVideoUploadUI()" />
       <div class="img-row" id="videoUploadRow" style="margin-top:8px">
         <div class="img-btns">
-          <button type="button" class="img-btn-sec" id="f-videoUploadBtn" onclick="document.getElementById('f-videoFileInput').click()">🎥 Upload</button>
-          <button type="button" class="img-btn-sec" id="f-videoRecordBtn" onclick="document.getElementById('f-videoCameraInput').click()">🔴 Record</button>
+          <button type="button" class="img-btn-sec" id="f-videoUploadBtn" onclick="videoPickStart('f-videoFileInput')">🎥 Upload</button>
+          <button type="button" class="img-btn-sec" id="f-videoRecordBtn" onclick="videoPickStart('f-videoCameraInput')">🔴 Record</button>
           <button type="button" class="img-btn-sec" id="f-videoRemoveBtn" style="display:none" onclick="removeUploadedVideo()">✕ Remove video</button>
         </div>
         <input type="file" id="f-videoFileInput" accept="video/mp4,video/webm,video/quicktime,video/ogg" style="display:none" onchange="uploadListingVideo(this)"/>
@@ -18575,7 +18574,7 @@ function resetListingForm() {
   const noticeRent = document.getElementById('f-noticePeriod');
   const noticeLease = document.getElementById('f-leaseNoticePeriod');
   const noticePg = document.getElementById('f-pgNotice');
-  if (noticeRent) noticeRent.value = '3 Months';
+  if (noticeRent) noticeRent.value = '1 Month';
   if (noticeLease) noticeLease.value = '3 Months';
   if (noticePg) noticePg.value = '15 Days';
   const leaseDurRent = document.getElementById('f-leaseDuration');
@@ -19071,7 +19070,7 @@ function applyImportedProperty(p) {
   sv('f-carpark', (isPG || isShortStay) ? '0' : property.car);
   if (isPG) { sv('f-pgBikePark', pg.bike); sv('f-pgCarPark', pg.car); }
   if (isShortStay) { sv('f-ssBikePark', property.bike); sv('f-ssCarPark', property.car); }
-  sv('f-floor', property.floor);
+  sv('f-floor', /^g/i.test(String(property.floor || '').trim()) ? '0' : String(property.floor ?? '').replace(/\D/g, ''));   // numbers only (old "G" / "Ground" -> 0)
   sv('f-flatNo', property.flatNo);
   sv('f-baths', isPG ? '1' : property.bathrooms);
   if (!isPG && !isShortStay) sv('f-toiletType', property.toiletType);
@@ -19367,7 +19366,7 @@ function waApplyMessage(srcText) {
     else if (id === 'f-currentLocationLink') { var u = String(v).match(/https?:\/\/\S+/); ok = !!u; if (ok) el.value = u[0]; }
     else if (id === 'f-videoUrl') { var vu = String(v).match(/https?:\/\/\S+/); ok = !!vu; if (ok) el.value = vu[0]; }
     else if (id === 'f-bikepark' || id === 'f-carpark') { var n = /^(no|none|nil|na|n\/a|-)$/i.test(v) ? '0' : (String(v).match(/\d/) || [/yes/i.test(v) ? '1' : ''])[0]; ok = n !== '' && waSetSelect(el, n); }
-    else if (id === 'f-floor') { var f = /ground|gf/i.test(v) ? '0' : (String(v).match(/\d+/) || [''])[0]; ok = f !== '' && waSetSelect(el, f); }
+    else if (id === 'f-floor') { var f = /ground|gf/i.test(v) ? '0' : (String(v).match(/\d+/) || [''])[0]; ok = f !== ''; if (ok) el.value = f; }
     else if (id === 'f-baths') { var b = (String(v).match(/\d+/) || [''])[0]; ok = b !== '' && waSetSelect(el, +b >= 4 ? '4+' : b); }
     else if (id === 'f-bhk') { var h = String(v).toLowerCase().replace(/\s/g, '').match(/(\d)\s*(bhk|rk)/); ok = waSetSelect(el, h ? h[1] + ' ' + h[2].toUpperCase() : v); }
     else if (id === 'f-age') { var a = /new|under/i.test(v) ? 'New' : (function (n) { return n ? (n === '1' ? '1 yr' : n + ' yrs') : v; })((String(v).match(/\d+/) || [''])[0]); ok = waSetSelect(el, a); }
@@ -19662,8 +19661,14 @@ const LISTING_IMAGE_MAX_MB = 10; // keep in sync with the image upload limit in 
 /* "i" icon beside the Video / Image labels: opens the shared popup with the accepted formats and size limits. */
 function toggleMediaInfo(ev, kind) {
   if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-  const isVideo = kind === 'video';
-  const rows = isVideo
+  const isLink = kind === 'link';
+  const isVideo = kind === 'video' || isLink;
+  const rows = isLink
+    ? [['Links', 'Any link works: YouTube, Vimeo, Google Drive, Instagram or a direct video file'],
+       ['Access', 'Drive / Instagram videos must be set to public or "anyone with the link"'],
+       ['Limit', 'One video link per listing'],
+       ['Tip', 'It shows as the first slide in the property view. YouTube and Vimeo play inside it; other links open in a new tab.']]
+    : isVideo
     ? [['Formats', 'MP4, WebM, MOV, OGG (MP4 works best)'],
        ['Max size', LISTING_VIDEO_MAX_MB + ' MB per video'],
        ['Limit', 'One video per listing'],
@@ -19673,7 +19678,7 @@ function toggleMediaInfo(ev, kind) {
        ['Limit', 'Add as many photos as you need'],
        ['Tip', 'The first photo is the cover shown on cards. Drag photos to reorder.']];
   showConfirmModal({
-    title: isVideo ? 'Video requirements' : 'Photo requirements',
+    title: isLink ? 'Video link info' : isVideo ? 'Video requirements' : 'Photo requirements',
     html: '<ul class="mi-rows">' + rows.map(r => '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>').join('') + '</ul>',
     okText: 'Got it',
     hideCancel: true,
@@ -20725,7 +20730,53 @@ function postFormWithProgress(url, form, headers, onPct) {
 }
 
 const CLOUDINARY_VIDEO_RE = /^https:\/\/res\.cloudinary\.com\/[^\/]+\/video\/upload\//i;
+/* Video Link field: accepts ANY link. Adds https:// when it is missing, keeps a single link, and tells the user what happened. */
+function normalizeVideoLink(v) {
+  let t = String(v || '').trim().split(/[\s,;]+/)[0] || '';
+  if (!t) return '';
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) { if (/^[\w-]+(\.[\w-]+)+(\/|$|\?|#)/.test(t) || /^(www\.)/i.test(t)) t = 'https://' + t; }
+  return t;
+}
+function handleDriveLinkInput() {
+  const el = document.getElementById('f-driveLink'); if (!el) return;
+  const raw = el.value.trim();
+  if (!raw) return;
+  const url = safeUrl(normalizeVideoLink(raw));
+  if (!url || !/^https?:\/\/[^/]+\.[^/]+/i.test(url)) { showAlertModal('That does not look like a valid link. Please paste the full video link.', { variant: 'error', title: 'Invalid video link' }); return; }
+  el.value = url;
+  let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+  const kind = /youtu(\.be|be\.com)$/.test(host) ? 'YouTube' : /vimeo\.com$/.test(host) ? 'Vimeo' : /(drive|docs)\.google\.com$/.test(host) ? 'Google Drive' : /instagram\.com$|instagr\.am$/.test(host) ? 'Instagram' : 'Video';
+  showConfirmModal({
+    title: 'Video link added',
+    html: '<ul class="mi-rows"><li><b>Type</b><span>' + kind + '</span></li><li><b>Shows in</b><span>First slide of the property view</span></li><li><b>Tip</b><span>' + (kind === 'YouTube' || kind === 'Vimeo' ? 'It plays right inside the property view.' : 'Make sure the video is public. Viewers tap the slide to open it in a new tab.') + '</span></li></ul>',
+    okText: 'Got it', hideCancel: true, variant: 'info'
+  });
+}
+/* Video: pick ONE way. Using the Video Link hides Video Tour (Upload / Record) and the OR divider; adding a video
+   with Upload / Record hides the Video Link. Both come back when the one in use is empty / removed. */
+function videoPickStart(inputId) {
+  const inp = document.getElementById(inputId); if (!inp) return;
+  window._videoPicking = true; syncVideoMode();
+  const release = () => { window._videoPicking = false; syncVideoMode(); };
+  inp.addEventListener('cancel', release, { once: true });
+  window.addEventListener('focus', () => setTimeout(release, 1200), { once: true });
+  inp.click();
+}
+function syncVideoMode(focus) {
+  const link = document.getElementById('f-driveLink'), tour = document.getElementById('f-videoUrl');
+  const linkG = document.getElementById('driveLinkGroup'), tourG = document.getElementById('videoUrlGroup'), or = document.getElementById('videoOrDivider');
+  if (!link || !tour || !linkG || !tourG) return;
+  const hasLink = !!link.value.trim(), hasTour = !!tour.value.trim() || (typeof _videoUploading !== 'undefined' && _videoUploading) || !!window._videoPicking;
+  const linkActive = hasLink || focus === 'link' || document.activeElement === link;
+  const hideTour = linkActive && !hasTour;
+  const hideLink = hasTour && !hasLink;
+  if (hasLink || hasTour) { linkG.classList.remove('has-error'); const em = linkG.querySelector('.field-error-text'); if (em) em.remove(); }
+  tourG.style.display = hideTour ? 'none' : '';
+  linkG.style.display = hideLink ? 'none' : '';
+  if (or) or.style.display = (hideTour || hideLink) ? 'none' : '';
+}
 function updateVideoUploadUI() {
+  syncVideoMode();
   const input = document.getElementById('f-videoUrl');
   // A pasted link must be a single URL (no several links separated by space/comma/newline).
   if (input && /[\s,;]/.test(input.value.trim())) {
@@ -20893,6 +20944,16 @@ function validateListingForm() {
   if (imgGroup && isFieldVisible(imgGroup) && (!Array.isArray(fImages) || fImages.length === 0)) {
     setGroupError(imgGroup, 'Please add at least one property image');
     if (!firstErrorEl) firstErrorEl = imgGroup;
+  }
+  // Video — a Video Link OR an uploaded / recorded video is required
+  const vidCard = document.getElementById('videoCard');
+  if (vidCard && isFieldVisible(vidCard)) {
+    const vLink = (document.getElementById('f-driveLink')?.value || '').trim();
+    const vTour = (document.getElementById('f-videoUrl')?.value || '').trim();
+    if (!vLink && !vTour) {
+      setGroupError(document.getElementById('driveLinkGroup'), 'Please add a video link or upload / record a video');
+      if (!firstErrorEl) firstErrorEl = document.getElementById('f-driveLink');
+    }
   }
   // Tenant preference — at least one option must be selected
   const tenantGroup = document.getElementById('tenantFormGroup');
@@ -21142,7 +21203,7 @@ async function adminSubmitListing() {
     }),
     media: {
       video: gv('f-videoUrl') || null,
-      driveLink: gv('f-driveLink') || null,
+      driveLink: normalizeVideoLink(gv('f-driveLink')) || null,
       desc:  document.getElementById('f-desc').value.trim(),
       images: images,
     },
