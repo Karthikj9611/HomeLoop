@@ -6144,6 +6144,11 @@ main.tab-explore .empty-state{display:none !important}
   text-transform:uppercase;letter-spacing:.06em;
 }
 .detail-section-row td{color:var(--brand);background:var(--brand-light)}
+/* "Available from" + brokerage rows: light green background */
+.detail-table tr.detail-row-green{background:#eaf7ee !important}
+.detail-table tr.detail-row-green td{background:transparent !important}
+.detail-table tr.detail-section-row.detail-row-green{background:#d9f0e0 !important}
+.detail-table tr.detail-section-row.detail-row-green td{color:#1b7a3e}
 @media (max-width:520px){
   .detail-table td{padding:10px 13px}
   .detail-row-label{font-size:9.5px}
@@ -10714,9 +10719,9 @@ function renderViewersModal(data) {
     // the name, plus a live dot for the single most recent viewer. The date
     // and time sit in their own pill flush to the right, so the row spreads
     // across the modal's full width instead of bunching everything on the left.
-    // "Most recent" = the latest viewer, and only if they viewed within the last 7 days.
+    // "Most recent" = the latest viewer, and only if they viewed within the last 24 hours.
     const _lv = parseFlexibleDate(v.lastViewed);
-    const liveDot = (i === 0 && !isNaN(_lv) && (Date.now() - _lv.getTime()) <= 7 * 24 * 60 * 60 * 1000)
+    const liveDot = (i === 0 && !isNaN(_lv) && (Date.now() - _lv.getTime()) <= 24 * 60 * 60 * 1000)
       ? '<span class="viewer-live-dot-inline" title="Most recent"></span>'
       : '';
     // Agents only: the server sends `mobile` for agent accounts and omits it for everyone else,
@@ -16083,13 +16088,13 @@ function buildDetailTable(p) {
     const filtered = rows.filter(Boolean);
     if (!filtered.length) return;
     rowsHtml.push('<tr class="detail-section-row ' + sectionClass + '"><td colspan="2">' + label + '</td></tr>');
-    rowsHtml.push(...filtered);
+    rowsHtml.push(...(/pricing/i.test(label) ? filtered.map(r => r.replace('<tr class="', '<tr class="detail-row-green ')) : filtered));
   }
   function kv(label, value, fullRow) {
     if (value === null || value === undefined) return null;
     const text = String(value).trim();
     if (!text) return null;
-    return '<tr' + (fullRow ? ' class="detail-row-full"' : '') + '><td class="detail-row-label">' + esc(label) + '</td><td class="detail-row-value">' + esc(text) + '</td></tr>';
+    return '<tr class="' + ((fullRow || /brokerage/i.test(label)) ? 'detail-row-full ' : '') + (/^available from$|brokerage/i.test(label) ? 'detail-row-green' : '') + '"><td class="detail-row-label">' + esc(label) + '</td><td class="detail-row-value">' + esc(text) + '</td></tr>';
   }
 
   section('📋 Basic Information', 'sec-listing-info', [
@@ -16265,13 +16270,13 @@ function buildAgentFormTable(p) {
     // Empty fields are not shown; a section with nothing filled in is skipped entirely.
     const list = rowList.filter(Boolean);
     if (!list.length) return;
-    rows.push('<tr class="detail-section-row sec-listing-info"><td colspan="2">' + label + '</td></tr>');
-    rows.push(...list);
+    rows.push('<tr class="detail-section-row sec-listing-info' + (/brokerage/i.test(label) ? ' detail-row-green' : '') + '"><td colspan="2">' + label + '</td></tr>');
+    rows.push(...(/pricing/i.test(label) ? list.map(r => r.replace('<tr class="', '<tr class="detail-row-green ')) : list));
   }
   function txt(v) { return (v === null || v === undefined) ? '' : String(v).trim(); }
   function kvHtml(label, html, full) {
     if (!html) return null; // empty field -> row is not shown
-    return '<tr' + (full ? ' class="detail-row-full"' : '') + '><td class="detail-row-label">' + esc(label) +
+    return '<tr class="' + ((full || /brokerage/i.test(label)) ? 'detail-row-full ' : '') + (/^available from$|brokerage/i.test(label) ? 'detail-row-green' : '') + '"><td class="detail-row-label">' + esc(label) +
            '</td><td class="detail-row-value">' + html + '</td></tr>';
   }
   function kv(label, value, full) { const t = txt(value); return kvHtml(label, t ? esc(t) : '', full); }
