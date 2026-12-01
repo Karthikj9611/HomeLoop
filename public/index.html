@@ -3790,8 +3790,6 @@ main.tab-explore .empty-state{display:none !important}
 .media-info-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .media-info-btn:hover,.media-info-btn[aria-expanded="true"]{background:rgba(240,80,110,.12);transform:scale(1.08)}
 .add-modal.view-mode #videoChooseHint,.add-modal.view-mode #videoOrDivider{display:none}
-/* Video Link (+ the OR divider) hidden for now — only Video Tour upload/record is shown. Remove this line to bring it back. */
-#driveLinkGroup,#videoOrDivider{display:none!important}
 /* Video Tour text box hidden too — video is added with the Upload / Record buttons (the box still stores the video address behind the scenes). */
 #f-videoUrl{display:none!important}
 .video-choose-hint{font-size:12px;color:var(--text-3);margin:0 0 10px;line-height:1.45}
@@ -8570,8 +8568,8 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     </div>
     <div class="media-card" id="videoCard"><div class="media-card-title">🎬 Video</div>
     <div class="form-group" id="driveLinkGroup">
-      <label class="form-label">Video Link</label>
-      <input class="form-input" type="text" inputmode="url" id="f-driveLink" />
+      <label class="form-label">Video Link<button type="button" class="media-info-btn" aria-label="Video link info" aria-expanded="false" onclick="toggleMediaInfo(event,'link')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></button></label>
+      <input class="form-input" type="text" inputmode="url" id="f-driveLink" onpaste="setTimeout(handleDriveLinkInput,0)" onchange="handleDriveLinkInput()" />
     </div>
     <div class="video-or-divider" id="videoOrDivider" aria-hidden="true"><span>OR</span></div>
     <div class="form-group" id="videoUrlGroup">
@@ -11901,7 +11899,7 @@ function openLinkVideo(e, a) {
   return false;
 }
 function buildLinkVideoSlideHtml(p) {
-  const url = safeUrl(p.media?.driveLink || '');
+  const url = safeUrl(normalizeVideoLink(p.media?.driveLink || ''));
   if (!url) return '';
   const embed = buildMinimalVideoEmbed(url);
   if (embed) return embed;
@@ -22551,8 +22549,14 @@ const LISTING_IMAGE_MAX_COUNT = 10; // max photos per listing
 /* "i" icon beside the Video / Image labels: opens the shared popup (same look as the confirm dialogs) with the accepted formats and size limits. */
 function toggleMediaInfo(ev, kind) {
   if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-  const isVideo = kind === 'video';
-  const rows = isVideo
+  const isLink = kind === 'link';
+  const isVideo = kind === 'video' || isLink;
+  const rows = isLink
+    ? [['Links', 'Any link works: YouTube, Vimeo, Google Drive, Instagram or a direct video file'],
+       ['Access', 'Drive / Instagram videos must be set to public or "anyone with the link"'],
+       ['Limit', 'One video link per listing'],
+       ['Tip', 'It shows as the first slide in the property view. YouTube and Vimeo play inside it; other links open in a new tab.']]
+    : isVideo
     ? [['Formats', 'MP4, WebM, MOV, OGG (MP4 works best)'],
        ['Max size', LISTING_VIDEO_MAX_MB + ' MB per video'],
        ['Limit', 'One video per listing'],
@@ -22562,7 +22566,7 @@ function toggleMediaInfo(ev, kind) {
        ['Limit', 'Up to ' + LISTING_IMAGE_MAX_COUNT + ' photos per listing'],
        ['Tip', 'The first photo is the cover shown on cards. Drag photos to reorder.']];
   showConfirmDialog({
-    title: isVideo ? 'Video requirements' : 'Photo requirements',
+    title: isLink ? 'Video link info' : isVideo ? 'Video requirements' : 'Photo requirements',
     html: '<ul class="mi-rows">' + rows.map(r => '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>').join('') + '</ul>',
     okText: 'Got it',
     hideCancel: true,
@@ -22652,6 +22656,30 @@ function postFormWithProgress(url, form, headers, onPct) {
   });
 }
 
+/* Video Link field: accepts ANY link. Adds https:// when it is missing, keeps a single link, and tells the user what happened. */
+function normalizeVideoLink(v) {
+  let t = String(v || '').trim().split(/[\s,;]+/)[0] || '';
+  if (!t) return '';
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) { if (/^[\w-]+(\.[\w-]+)+(\/|$|\?|#)/.test(t) || /^(www\.)/i.test(t)) t = 'https://' + t; }
+  return t;
+}
+function handleDriveLinkInput() {
+  const el = document.getElementById('f-driveLink'); if (!el) return;
+  const raw = el.value.trim();
+  if (!raw) return;
+  if (/[\s,;]/.test(raw)) showToast('Only one video link is allowed.', 'warning');
+  const url = safeUrl(normalizeVideoLink(raw));
+  if (!url || !/^https?:\/\/[^/]+\.[^/]+/i.test(url)) { showToast('That does not look like a valid link. Please paste the full video link.', 'warning'); return; }
+  el.value = url;
+  let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+  const kind = /youtu(\.be|be\.com)$/.test(host) ? 'YouTube' : /vimeo\.com$/.test(host) ? 'Vimeo' : /(drive|docs)\.google\.com$/.test(host) ? 'Google Drive' : /instagram\.com$|instagr\.am$/.test(host) ? 'Instagram' : 'Video';
+  showConfirmDialog({
+    title: 'Video link added',
+    html: '<ul class="mi-rows"><li><b>Type</b><span>' + kind + '</span></li><li><b>Shows in</b><span>First slide of the property view</span></li><li><b>Tip</b><span>' + (kind === 'YouTube' || kind === 'Vimeo' ? 'It plays right inside the property view.' : 'Make sure the video is public. Viewers tap the slide to open it in a new tab.') + '</span></li></ul>',
+    okText: 'Got it', hideCancel: true, variant: 'info',
+    iconSvg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>'
+  });
+}
 const CLOUDINARY_VIDEO_RE = /^https:\/\/res\.cloudinary\.com\/[^\/]+\/video\/upload\//i;
 function updateVideoUploadUI() {
   const input = document.getElementById('f-videoUrl');
@@ -23879,7 +23907,7 @@ function buildListingPayload() {
     }),
     media: {
       video: gv('f-videoUrl') || null,
-      driveLink: gv('f-driveLink') || null,
+      driveLink: normalizeVideoLink(gv('f-driveLink')) || null,
       desc:  document.getElementById('f-desc').value.trim(),
       images: images,
     },
