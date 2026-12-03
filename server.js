@@ -1677,8 +1677,6 @@ const BASE_REQUIRED_FIELDS = [
   ['location.city',     'Location: City'],
   ['location.pincode',  'Location: Pincode'],
   ['location.currentLocationLink', 'Current location link'],
-  ['owner.name',        'Owner name'],
-  ['owner.phone',       'Owner phone number'],
   ['owner.contactTime', 'Preferred contact time'],
   ['owner.sameAsBuilding', 'Owner staying in same building'],
 ];  // NOTE: media.desc (Description) is intentionally NOT required
