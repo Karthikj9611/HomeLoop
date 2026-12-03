@@ -12365,7 +12365,7 @@ function openPlansFromLock(ev) {
 function lockPanelHtml(kind, propId) {
   const isVid = kind === 'video';
   return '<div class="plan-lock-icon">' + (isVid ? '\uD83C\uDFAC' : '\uD83C\uDFE1') + '</div>'
-    + '<div class="plan-lock-sub">Unlock the building photo.</div>'
+    + '<div class="plan-lock-sub">Send an interested message on WhatsApp to see the building photo.</div>'
     + singlePayBtnHtml(propId);
 }
 /* Single Property Plan shortcut on the lock panel: pay once (SINGLE_PROPERTY_FEE) for THIS listing only.
@@ -12373,8 +12373,16 @@ function lockPanelHtml(kind, propId) {
 function singlePayBtnHtml(propId) {
   if (!propId) return '';
   const p = PROPERTIES.find(x => String(x.id) === String(propId)) || BOOKED_PROPERTIES.find(x => String(x.id) === String(propId));
-  if (!p || !canUnlockContact(p)) return '';
-  return '<button type="button" class="plan-lock-btn" onclick="openSinglePayFromLock(event,\'' + String(propId).replace(/'/g, '') + '\')">Unlock</button>';
+  if (!p) return '';
+  return '<button type="button" class="plan-lock-btn" style="background:#25d366" onclick="openWhatsAppFromLock(event,\'' + String(propId).replace(/'/g, '') + '\')">WhatsApp</button>';
+}
+/* Locked building photo: instead of paying to unlock, the visitor sends an "I'm interested" WhatsApp message about this listing to the agent. */
+function openWhatsAppFromLock(ev, propId) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  if (Date.now() - (window._lastSwipeTs || 0) < 500) return;   // a swipe, not a tap
+  const p = PROPERTIES.find(x => String(x.id) === String(propId)) || BOOKED_PROPERTIES.find(x => String(x.id) === String(propId));
+  if (!p) return;
+  window.open('https://wa.me/919035205230?text=' + encodeURIComponent(buildEnquiryMessage([p])), '_blank', 'noopener');
 }
 function openSinglePayFromLock(ev, propId) {
   if (ev) { ev.stopPropagation(); ev.preventDefault(); }
