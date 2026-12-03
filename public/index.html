@@ -1216,8 +1216,7 @@ main.tab-explore .empty-state{display:none !important}
 #paymentModalBox.sp-wa-only #paymentSubmitBtn,
 #paymentModalBox.sp-wa-only #paySingleWaRow > div:first-child{display:none !important}
 #paymentModalBox.sp-wa-only #paySingleWaRow{margin-top:4px !important}
-/* Booked section hidden on the public listing pages */
-#bookedSection{display:none !important}
+/* Booked section is shown on the public Rent tab (rule that hid it removed) */
 /* Agent commission tag — sits directly below the AGENT tag, same flush-left pill style */
 .prop-left-badges .prop-badge-comm{
   order:1;display:inline-flex;align-items:center;gap:5px;flex-shrink:0;height:24px;padding:0 11px 0 9px;margin-left:-10px;
@@ -24607,7 +24606,9 @@ var PREAV_SKIP_KEY = 'hl_preav_skip_date';
 function preavToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); } // local date
 function preavSkippedToday() { try { return localStorage.getItem(PREAV_SKIP_KEY) === preavToday(); } catch (e) { return false; } }
 function preavSkipToday() { try { localStorage.setItem(PREAV_SKIP_KEY, preavToday()); } catch (e) {} closePreAvailModal(); }
+var SHOW_NEW_LISTINGS_MODAL = false; // New Listings popup is hidden for now — set to true to bring it back
 function showPreAvailModal() {
+  if (SHOW_NEW_LISTINGS_MODAL !== true) return;
   var q = new URLSearchParams(window.location.search);
   if (q.has('compare') || q.has('property') || q.has('charges')) return;
   if (/^\/property\/[a-fA-F0-9]{24}$/.test(window.location.pathname)) return;
