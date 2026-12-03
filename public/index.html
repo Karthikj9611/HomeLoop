@@ -11215,17 +11215,17 @@ function tabRawCount(tab) {
 // Fee cards (Listing fee / Live for ...) under each tab's pitch. Hidden for now; set to true to show them again.
 const SHOW_EMPTY_PITCH_CHARGES = false;
 const EMPTY_PITCH = {
-  All:         { t: 'No Listings Yet \u2014 List Your Property', x: 'Owners, brokers and builders can post their properties on HomeLoop. Tenants and buyers contact you directly.', add: '' },
-  Rent:        { t: 'Rent \u2014 List Your Property', x: 'Owners and brokers can post their rental homes on HomeLoop. Tenants contact you directly.', add: 'Rent', charges: [['Listing & live', 'Free', 'no charge'], ['Once we fill it', '5% rent', 'per placement']] },
-  Promoted:    { t: 'Promoted \u2014 List Your Property', x: 'Owners and brokers can promote their listings on HomeLoop and get noticed first. Tenants contact you directly.', add: 'Rent', charges: [['Promote only', '\u20b9500', 'promoted for a month'], ['Promote + contact', '\u20b91,000', 'promoted for a month']] },
-  Upcoming:    { t: 'Upcoming \u2014 List Your Property', x: 'Owners and brokers can list rental homes that will be available soon. Tenants contact you directly.', add: 'Rent', charges: [['Listing & live', 'Free', 'no charge'], ['Once we fill it', '5% rent', 'per placement']] },
-  Lease:       { t: 'Lease \u2014 List Your Property', x: 'Owners can post their properties for lease on HomeLoop. Tenants contact you directly.', add: 'Lease' },
-  PG:          { t: 'PG \u2014 List Your PG', x: 'PG owners can list their rooms and beds on HomeLoop. Tenants contact you directly.', add: 'PG', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '3 months', 'from date listed']] },
-  ShortStay:   { t: 'Short Stay \u2014 List Your Stay', x: 'Hosts can list short stay homes and rooms on HomeLoop. Guests contact you directly.', add: 'ShortStay' },
-  Sell:        { t: 'Others', x: 'This feature is currently under development. We are working to bring you a wider range of property options.', add: null, soon: true },
-  Broker:      { t: 'Brokers \u2014 List Your Properties', x: 'Brokers can post their listings on HomeLoop. Tenants contact you directly.', add: '', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '1 month', 'from date listed']] },
+  All:         { t: 'No Listings Yet \u2014 List Your Property', x: 'Owners, brokers and builders can post their properties on HomeLoop.', add: '' },
+  Rent:        { t: 'Rent \u2014 List Your Property', x: 'Owners can post their rental homes on HomeLoop.', add: 'Rent', charges: [['Listing & live', 'Free', 'no charge'], ['Once we fill it', '5% rent', 'per placement']] },
+  Promoted:    { t: 'Promoted \u2014 List Your Property', x: 'Owners can promote their listings on HomeLoop and get noticed first.', add: 'Rent', charges: [['Promote only', '\u20b9500', 'promoted for a month'], ['Promote + contact', '\u20b91,000', 'promoted for a month']] },
+  Upcoming:    { t: 'Upcoming \u2014 List Your Property', x: 'Owners can list rental homes that will be available soon.', add: 'Rent', charges: [['Listing & live', 'Free', 'no charge'], ['Once we fill it', '5% rent', 'per placement']] },
+  Lease:       { t: 'Lease \u2014 List Your Property', x: 'Owners can post their properties for lease on HomeLoop.', add: 'Lease' },
+  PG:          { t: 'PG \u2014 List Your PG', x: 'PG owners can list their rooms and beds on HomeLoop.', add: 'PG', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '3 months', 'from date listed']] },
+  ShortStay:   { t: 'Short Stay \u2014 List Your Stay', x: 'Hosts can list short stay homes and rooms on HomeLoop.', add: 'ShortStay' },
+  Sell:        { t: 'Others', x: 'This feature is currently under development.', add: null, soon: true },
+  Broker:      { t: 'Brokers \u2014 List Your Properties', x: 'Brokers can post their listings on HomeLoop.', add: '', charges: [['Listing fee', '\u20b91,000', 'per listing'], ['Live for', '1 month', 'from date listed']] },
   Builder:     { t: 'Managed By \u2014 Coming Soon', x: '', add: null, soon: true },
-  Maintenance: { t: 'PG & Coliving', x: 'This feature is currently under development. We are building a dedicated space for verified PG and co-living stays.', add: null, soon: true },
+  Maintenance: { t: 'PG & Coliving', x: 'This feature is currently under development.', add: null, soon: true },
 };
 
 function setEmptyStateContent() {
