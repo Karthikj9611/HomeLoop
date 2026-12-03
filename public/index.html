@@ -6090,6 +6090,21 @@ main.tab-explore .empty-state{display:none !important}
   #recentlyViewedStrip .prop-icon-badge svg{width:12px;height:12px}
 }
 
+/* Mobile Booked cards: price ribbon shows Rent + Deposit only (maintenance stays hidden).
+   Ribbon goes full width when a deposit exists; the ID badge moves up above it. */
+@media(max-width:640px){
+  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"]{display:flex}
+  [id$="BookedGrid"] .prop-img-price .price-chip[title="Monthly maintenance"]{display:none !important}
+  [id$="BookedGrid"] .prop-img-price .prop-price-chips{grid-template-columns:none !important;grid-auto-flow:column;grid-auto-columns:1fr}
+  [id$="BookedGrid"] .prop-img-price:has(.price-chip[title="Security deposit"]){left:0;right:0;width:100%;max-width:100%}
+  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .unit-full,
+  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .unit-short{display:none}
+  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .prop-deposit-lbl::after{content:"Dep"}
+  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .prop-deposit-val,
+  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .prop-deposit-lbl{font-size:9px}
+  [id$="BookedGrid"] .prop-img:has(.price-chip[title="Security deposit"]) .prop-img-id-badge{bottom:20px;width:auto;max-width:60%;border-radius:0 4px 0 0}
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    PROPERTY VIEW (addModal, view-mode) — full redesign.
    A heavier, more professional read: a dark dossier-style header, a
@@ -17114,6 +17129,8 @@ document.addEventListener('click', function (e) {
   if (getLoggedInUser()) return;
   const card = e.target.closest && e.target.closest('.prop-card');
   if (!card) return;
+  // Booked listings are read-only and open to guests — no login prompt for anything on them.
+  if (card.closest('[id$="BookedGrid"]')) return;
   const actionEl = e.target.closest('[onclick]');
   // Opening the details modal, shortlisting and sharing are open to guests — let those through untouched.
   if (actionEl && actionEl !== card && /\b(openDetail|toggleShortlist\w*|sharePropertyWhatsApp)\(/.test(actionEl.getAttribute('onclick') || '')) return;
@@ -17136,7 +17153,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeof orig !== 'function') return;
     const _openToGuests = /^toggleShortlist/.test(name) || name === 'sharePropertyWhatsApp'; // shortlisting and sharing need no login
     window[name] = function () {
-      if (!_openToGuests && requireLoginForCard()) return;
+      const _bkArg = arguments[0];
+      const _isBookedArg = (typeof _bkArg === 'string' || typeof _bkArg === 'number') && BOOKED_PROPERTIES.some(x => String(x.id) === String(_bkArg));
+      if (!_openToGuests && !_isBookedArg && requireLoginForCard()) return;
       // Any card action by a logged-in user also counts as a view (server dedups per user, so repeats don't inflate it).
       if (name !== 'openLightbox' && name !== 'openLightboxSimple' && getLoggedInUser()) {
         try {
