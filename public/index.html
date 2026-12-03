@@ -5710,25 +5710,17 @@ main.tab-explore .empty-state{display:none !important}
      Booked cards match exactly on mobile as well. */
   .recently-viewed-strip .prop-body,
   [id$="BookedGrid"] .prop-body{display:none}
-  .recently-viewed-strip .prop-img-price .price-chip:not(.price-chip-rent),
-  [id$="BookedGrid"] .prop-img-price .price-chip:not(.price-chip-rent){display:none}
-  .recently-viewed-strip .prop-img-price,
-  [id$="BookedGrid"] .prop-img-price{left:auto;right:0;width:50%;max-width:50%;padding:4px 6px;box-sizing:border-box}
-  .recently-viewed-strip .prop-img-price .price-chip-rent,
-  [id$="BookedGrid"] .prop-img-price .price-chip-rent{padding:0}
+  .recently-viewed-strip .prop-img-price .price-chip:not(.price-chip-rent){display:none}
+  .recently-viewed-strip .prop-img-price{left:auto;right:0;width:50%;max-width:50%;padding:4px 6px;box-sizing:border-box}
+  .recently-viewed-strip .prop-img-price .price-chip-rent{padding:0}
   /* Compact "22K/M" reading — hide the full-word and short-word ("Mo") unit
      spans and swap in a bare "M" via ::after, so the rent chip fits
      comfortably inside the half-width ribbon above. */
   .recently-viewed-strip .prop-img-price .prop-price-unit .unit-full,
-  [id$="BookedGrid"] .prop-img-price .prop-price-unit .unit-full,
-  .recently-viewed-strip .prop-img-price .prop-price-unit .unit-short,
-  [id$="BookedGrid"] .prop-img-price .prop-price-unit .unit-short{display:none}
-  .recently-viewed-strip .prop-img-price .prop-price-unit::after,
-  [id$="BookedGrid"] .prop-img-price .prop-price-unit::after{content:'M'}
+  .recently-viewed-strip .prop-img-price .prop-price-unit .unit-short{display:none}
+  .recently-viewed-strip .prop-img-price .prop-price-unit::after{content:'M'}
   .recently-viewed-strip .prop-img-price .prop-price-chips .price-chip .prop-price,
-  [id$="BookedGrid"] .prop-img-price .prop-price-chips .price-chip .prop-price,
-  .recently-viewed-strip .prop-img-price .prop-price-chips .price-chip .prop-price-unit,
-  [id$="BookedGrid"] .prop-img-price .prop-price-chips .price-chip .prop-price-unit{font-size:9px}
+  .recently-viewed-strip .prop-img-price .prop-price-chips .price-chip .prop-price-unit{font-size:9px}
   .recently-viewed-strip .prop-right-badges,
   [id$="BookedGrid"] .prop-right-badges{transform:scale(.62)}
   .recently-viewed-strip .prop-heart,
@@ -6088,21 +6080,6 @@ main.tab-explore .empty-state{display:none !important}
   #recentlyViewedStrip .prop-icon-badge{width:22px;height:22px}
   [id$="BookedGrid"] .prop-icon-badge svg,
   #recentlyViewedStrip .prop-icon-badge svg{width:12px;height:12px}
-}
-
-/* Mobile Booked cards: price ribbon shows Rent + Deposit only (maintenance stays hidden).
-   Ribbon goes full width when a deposit exists; the ID badge moves up above it. */
-@media(max-width:640px){
-  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"]{display:flex}
-  [id$="BookedGrid"] .prop-img-price .price-chip[title="Monthly maintenance"]{display:none !important}
-  [id$="BookedGrid"] .prop-img-price .prop-price-chips{grid-template-columns:none !important;grid-auto-flow:column;grid-auto-columns:1fr}
-  [id$="BookedGrid"] .prop-img-price:has(.price-chip[title="Security deposit"]){left:0;right:0;width:100%;max-width:100%}
-  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .unit-full,
-  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .unit-short{display:none}
-  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .prop-deposit-lbl::after{content:"Dep"}
-  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .prop-deposit-val,
-  [id$="BookedGrid"] .prop-img-price .price-chip[title="Security deposit"] .prop-deposit-lbl{font-size:9px}
-  [id$="BookedGrid"] .prop-img:has(.price-chip[title="Security deposit"]) .prop-img-id-badge{bottom:20px;width:auto;max-width:60%;border-radius:0 4px 0 0}
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -24625,7 +24602,7 @@ var PREAV_SKIP_KEY = 'hl_preav_skip_date';
 function preavToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); } // local date
 function preavSkippedToday() { try { return localStorage.getItem(PREAV_SKIP_KEY) === preavToday(); } catch (e) { return false; } }
 function preavSkipToday() { try { localStorage.setItem(PREAV_SKIP_KEY, preavToday()); } catch (e) {} closePreAvailModal(); }
-var SHOW_NEW_LISTINGS_MODAL = false; // New Listings popup is hidden for now — set to true to bring it back
+var SHOW_NEW_LISTINGS_MODAL = true; // New Listings popup is shown
 function showPreAvailModal() {
   if (SHOW_NEW_LISTINGS_MODAL !== true) return;
   var q = new URLSearchParams(window.location.search);
@@ -26332,33 +26309,41 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
    "₹20K / Mo" | divider | "₹60K SD", two equal halves. No ID badge, no maintenance.
    :is() gives id-level specificity so this beats earlier !important ribbon rules. */
 @media (max-width:768px){
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-id-badge{display:none !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .price-chip[title="Monthly maintenance"]{display:none !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price{left:0 !important;right:0 !important;width:100% !important;max-width:100% !important;padding:7px 0 !important;box-sizing:border-box;overflow:hidden}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips{display:flex !important;flex-wrap:nowrap;align-items:center;width:100%}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip{display:flex !important;flex:1 1 0 !important;min-width:0;gap:0 !important;align-items:center;justify-content:flex-start !important;position:relative;white-space:nowrap}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent{padding:0 4px 0 8px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"]{padding:0 4px 0 10px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip:not(:first-child)::before{display:block !important;content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:24px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.55),transparent)}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .price-ico-3d{display:none !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .price-text-stack{display:block;white-space:nowrap;text-align:left !important}
+  #recentlyViewedStrip .prop-img-id-badge{display:none !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Monthly maintenance"]{display:none !important}
+  #recentlyViewedStrip .prop-img-price{left:0 !important;right:0 !important;width:100% !important;max-width:100% !important;padding:7px 0 !important;box-sizing:border-box;overflow:hidden}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips{display:flex !important;flex-wrap:nowrap;align-items:center;width:100%}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip{display:flex !important;flex:1 1 0 !important;min-width:0;gap:0 !important;align-items:center;justify-content:flex-start !important;position:relative;white-space:nowrap}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent{padding:0 4px 0 8px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"]{padding:0 4px 0 10px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip:not(:first-child)::before{display:block !important;content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:24px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.55),transparent)}
+  #recentlyViewedStrip .prop-img-price .price-ico-3d{display:none !important}
+  #recentlyViewedStrip .prop-img-price .price-text-stack{display:block;white-space:nowrap;text-align:left !important}
   /* rent: ₹20K / Mo */
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent .prop-price{font-size:14px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit{font-size:9px !important;margin-left:3px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit .unit-full{display:none !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit .unit-short{display:inline !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent .prop-price{font-size:14px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit{font-size:9px !important;margin-left:3px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit .unit-full{display:none !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit .unit-short{display:inline !important}
   /* deposit: ₹60K SD */
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-val{font-size:14px !important;font-weight:800}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-lbl{font-size:9px !important;margin-left:3px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .unit-full{display:none !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .unit-short{display:inline !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-val{font-size:14px !important;font-weight:800}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-lbl{font-size:9px !important;margin-left:3px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .unit-full{display:none !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .unit-short{display:inline !important}
   /* kill the old rule that appended an extra "M" after the unit (caused "MoM") */
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .prop-price-unit::after{content:none !important;display:none !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip{overflow:hidden}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent{padding:0 3px 0 6px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"]{padding:0 3px 0 9px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent .prop-price,:is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-val{font-size:12.5px !important}
-  :is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit,:is(#recentlyViewedStrip,[id$="BookedGrid"]) .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-lbl{font-size:8px !important;margin-left:2px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .prop-price-unit::after{content:none !important;display:none !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip{overflow:hidden}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent{padding:0 3px 0 6px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"]{padding:0 3px 0 9px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent .prop-price,#recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-val{font-size:12.5px !important}
+  #recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip-rent .prop-price-unit,#recentlyViewedStrip .prop-img-price .prop-price-chips .price-chip[title="Security deposit"] .prop-deposit-lbl{font-size:8px !important;margin-left:2px !important}
+}
+/* BOOKED (mobile): same ribbon as the main cards — Rent | Deposit, no maintenance, no ID badge.
+   All look/feel comes from the shared ribbon CSS; only layout is set here. */
+@media (max-width:768px){
+  [id$="BookedGrid"] .prop-img-id-badge{display:none !important}
+  [id$="BookedGrid"] .prop-img-price{left:0;right:0;width:100%;max-width:100%;box-sizing:border-box}
+  [id$="BookedGrid"] .prop-img-price .prop-price-chips .price-chip[title="Monthly maintenance"]{display:none !important}
+  [id$="BookedGrid"] .prop-img-price .prop-price-chips .price-chip[title="Security deposit"]{display:flex}
 }
 </style>
 <!-- ══ Modal queue: This Month's Listings → greeting, one at a time, with full background blur ══ -->
