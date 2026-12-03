@@ -194,7 +194,7 @@ ul{list-style:none}
 .section-divider-label{
   box-sizing:border-box;height:22px;padding-top:0 !important;padding-bottom:0 !important;
   font-size:10px;line-height:1;gap:0;
-  width:112px;max-width:100%;justify-content:center;flex:0 0 auto;
+  min-width:112px;width:auto;max-width:100%;justify-content:center;flex:0 0 auto;padding-left:12px !important;padding-right:12px !important;
 }
 .section-divider-label svg{
   width:10px;height:10px;flex:0 0 10px;margin:0 4px 0 0 !important;vertical-align:baseline !important;
@@ -207,7 +207,7 @@ ul{list-style:none}
 }
 .section-divider-count{
   display:inline-flex;align-items:center;justify-content:center;
-  box-sizing:border-box;min-width:16px;height:14px;padding:0 5px;
+  box-sizing:border-box;min-width:18px;height:15px;padding:0 6px;flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;
   font-size:9px;margin-left:5px;line-height:1;
 }
 /* Booked section dividers reuse the same layout as the normal Rent/Lease/PG/
@@ -6450,7 +6450,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       Lease
     </div>
     <div class="nav-tab" data-tab="Broker" role="tab" onclick="switchTab(this)" tabindex="0">
-      <span class="nav-tab-icon"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="width:30px;height:30px;flex:none;display:block;overflow:visible"><circle cx="12" cy="8.2" r="4" fill="#C68E62"/><path d="M3.5 23v-3.2a8.5 6.2 0 0 1 17 0V23z" fill="#3b6ea5"/><path d="M9.6 14.6L12 17.4l2.4-2.8z" fill="#fff"/><path d="M12 17l-1 2.4 1 2.2 1-2.2z" fill="#c0392b"/><path d="M7.6 8.4a4.4 4.4 0 0 1 8.8 0" fill="none" stroke="#2b2b2b" stroke-width="1.4" stroke-linecap="round"/><rect x="6.2" y="7.6" width="2" height="3.4" rx="1" fill="#2b2b2b"/><rect x="15.8" y="7.6" width="2" height="3.4" rx="1" fill="#2b2b2b"/></svg></span>
+      <span class="nav-tab-icon"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="width:30px;height:30px;flex:none;display:block;overflow:visible"><circle cx="9" cy="5" r="2.4" fill="#C68E62"/><path d="M4.4 11.8a4.6 3.8 0 0 1 9.2 0z" fill="#7d8fa8"/><circle cx="15" cy="5" r="2.4" fill="#E0A97A"/><path d="M10.4 11.8a4.6 3.8 0 0 1 9.2 0z" fill="#f0a35e"/><circle cx="6.5" cy="13" r="2.8" fill="#E0A97A"/><path d="M1 23v-2a5.5 4.5 0 0 1 11 0v2z" fill="#3b6ea5"/><circle cx="17.5" cy="13" r="2.8" fill="#C68E62"/><path d="M12 23v-2a5.5 4.5 0 0 1 11 0v2z" fill="#e8365d"/></svg></span>
       Agents
     </div>
     <div class="nav-tab" data-tab="Sell" role="tab" onclick="switchTab(this)" tabindex="0"><!-- SELL_ENABLED -->
@@ -7745,7 +7745,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
     List
   </div>
   <div class="bottom-tab" data-tab="Broker" onclick="switchTabMobile(this)">
-    <span class="bottom-tab-icon"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true" ><circle cx="12" cy="8.2" r="4" fill="#C68E62"/><path d="M3.5 23v-3.2a8.5 6.2 0 0 1 17 0V23z" fill="#3b6ea5"/><path d="M9.6 14.6L12 17.4l2.4-2.8z" fill="#fff"/><path d="M12 17l-1 2.4 1 2.2 1-2.2z" fill="#c0392b"/><path d="M7.6 8.4a4.4 4.4 0 0 1 8.8 0" fill="none" stroke="#2b2b2b" stroke-width="1.4" stroke-linecap="round"/><rect x="6.2" y="7.6" width="2" height="3.4" rx="1" fill="#2b2b2b"/><rect x="15.8" y="7.6" width="2" height="3.4" rx="1" fill="#2b2b2b"/></svg></span>
+    <span class="bottom-tab-icon"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle cx="9" cy="5" r="2.4" fill="#C68E62"/><path d="M4.4 11.8a4.6 3.8 0 0 1 9.2 0z" fill="#7d8fa8"/><circle cx="15" cy="5" r="2.4" fill="#E0A97A"/><path d="M10.4 11.8a4.6 3.8 0 0 1 9.2 0z" fill="#f0a35e"/><circle cx="6.5" cy="13" r="2.8" fill="#E0A97A"/><path d="M1 23v-2a5.5 4.5 0 0 1 11 0v2z" fill="#3b6ea5"/><circle cx="17.5" cy="13" r="2.8" fill="#C68E62"/><path d="M12 23v-2a5.5 4.5 0 0 1 11 0v2z" fill="#e8365d"/></svg></span>
     Agents
   </div>
   <div class="bottom-tab" data-tab="Sell" onclick="switchTabMobile(this)"><!-- SELL_ENABLED -->
@@ -11516,7 +11516,7 @@ function renderCards() {
       if (_c) _c.textContent = '0';
     }
     // Brokers / Builders / PG & Coliving have no section of their own, so give them the same header line.
-    const _extra = { Broker:['🧑‍💼','Agents'], Builder:['🏢','Managed By'], Maintenance:['🛏️','PG & Coliving'] }[currentTab];
+    const _extra = { Broker:['👥','Agents'], Builder:['🏢','Managed By'], Maintenance:['🛏️','PG & Coliving'] }[currentTab];
     const _ed = document.getElementById('emptyTabDivider');
     if (_ed) {
       if (_extra && _initialPropertiesFetchDone) {
