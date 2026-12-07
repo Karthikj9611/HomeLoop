@@ -10534,7 +10534,7 @@ function updateCardViews(p) {
   });
 }
 function incrementViews(p) {
-  if (!getLoggedInUser()) return p.views; // guests never add views
+  // Guests count too: the server dedups them by device fingerprint (logged-in users by account).
   if (typeof isAgentViewer === 'function' && isAgentViewer()) return p.views; // agent accounts never add views (server ignores them too)
   const key = String(p.id);
   const alreadyCountedThisBrowser = viewedSeen.has(key);
@@ -15864,11 +15864,14 @@ function openDetailReal(id) {
                         // closes open filter dropdowns — close them here too
                         // so one doesn't stay floating (z-index:2000) on top
                         // of the detail modal
-  // Opening the details modal does not count as a view.
+  // Opening the details modal counts as a view. incrementViews() only counts logged-in, non-agent
+  // users and the server dedups per user/device (POST /api/properties/:id/view), so re-opening the
+  // same listing never inflates the number. It also bumps the count optimistically and patches the
+  // card badges in place once the server replies.
   // Booked listings are read-only/off-market — they don't belong in Recently
-  // Viewed, so only record it when it's a live (non-booked) property, i.e.
+  // Viewed or the view counter, so only record when it's a live (non-booked) property, i.e.
   // actually present in PROPERTIES rather than only in BOOKED_PROPERTIES.
-  if (PROPERTIES.some(x => x.id === id)) recordRecentlyViewed(p);
+  if (PROPERTIES.some(x => x.id === id)) { recordRecentlyViewed(p); incrementViews(p); }
   updateCardViews(p);   // reflect the new count on the card, without re-rendering the grid
 
   // View mode never touches the actual "list your property" form — it
@@ -17146,8 +17149,8 @@ document.addEventListener('DOMContentLoaded', function () {
       const _bkArg = arguments[0];
       const _isBookedArg = (typeof _bkArg === 'string' || typeof _bkArg === 'number') && BOOKED_PROPERTIES.some(x => String(x.id) === String(_bkArg));
       if (!_openToGuests && !_isBookedArg && requireLoginForCard()) return;
-      // Any card action by a logged-in user also counts as a view (server dedups per user, so repeats don't inflate it).
-      if (name !== 'openLightbox' && name !== 'openLightboxSimple' && getLoggedInUser()) {
+      // Any card action by anyone (guest or logged in; agents are skipped inside incrementViews) also counts as a view (server dedups, so repeats don't inflate it).
+      if (name !== 'openLightbox' && name !== 'openLightboxSimple') {
         try {
           const pid = arguments[0];
           if (typeof pid === 'string' || typeof pid === 'number') {
