@@ -1812,10 +1812,7 @@ app.post('/api/properties', listingLimiter, requireUser, requireOwner, requireVe
     { const _lb = await requiredListedBy(req.userId);
       if (_lb === 'Agent') { // agents (employees) list on behalf of others: they choose Owner / Broker / Builder / Agent; a Broker pick lands in the Brokers tab
         if (!['Owner', 'Broker', 'Builder', 'Agent'].includes(fields.basic.listedBy)) fields.basic.listedBy = 'Agent';
-      } else {
-        if (_lb) fields.basic.listedBy = _lb; // owner / broker / builder accounts stay locked to their own type
-        if (fields.owner) { delete fields.owner.managedBy; delete fields.owner.managedByDesc; } // Managed By: agent accounts only
-      }
+      } else if (_lb) fields.basic.listedBy = _lb; // owner / broker / builder accounts stay locked to their own type
     }
     if (fields.basic.listedBy === 'Builder') fields.basic.status = 'For Sale'; // Builder listings are always Sell (Managed By tab)
     const validationError = validatePropertyFields(fields);

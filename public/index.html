@@ -8351,7 +8351,8 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
         <input class="form-input" type="number" id="f-brokerageAmount" min="0">
       </div>
     </div>
-    <div class="form-row" id="f-managedByRow" style="grid-template-columns:1fr 1fr;display:none"><!-- agent accounts only -->
+    </div>
+    <div class="form-row" id="f-managedByRow" style="grid-template-columns:1fr 1fr;display:none"><!-- Broker / Builder listings: anyone can fill it, values are shown to agents only -->
       <div class="form-group">
         <label class="form-label">Managed By</label>
         <input class="form-input" type="text" id="f-managedBy" maxlength="100" autocapitalize="words" autocomplete="off" oninput="capitalizeWordsInput(this)">
@@ -8360,7 +8361,6 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
         <label class="form-label">Managed By Description</label>
         <input class="form-input" type="text" id="f-managedByDesc" maxlength="500" autocapitalize="words" autocomplete="off" oninput="capitalizeWordsInput(this)">
       </div>
-    </div>
     </div>
 
     <!-- ===== 7. AMENITIES ===== -->
@@ -23264,7 +23264,7 @@ function updateBrokerageFields() {
   const lb = document.getElementById('f-listedBy');
   const blk = document.getElementById('f-brokerageBlock');
   if (blk) blk.style.display = (lb && lb.value === 'Broker') ? '' : 'none'; // brokerage fee block only for Broker listings
-  { const _mr = document.getElementById('f-managedByRow'); if (_mr) _mr.style.display = isAgentUser() ? '' : 'none'; } // Managed By + description: agent accounts only
+  { const _mr = document.getElementById('f-managedByRow'); if (_mr) _mr.style.display = (isAgentUser() || (lb && (lb.value === 'Broker' || lb.value === 'Builder'))) ? '' : 'none'; } // Managed By + description: agents (any listing) + Broker / Builder listings; values visible to agents only
   const agentBlk = document.getElementById('agentDetailsSection');
   // Agent Details (phone + name) stay hidden: they are auto-filled from the logged-in agent's account and still saved with the listing.
   if (agentBlk) agentBlk.style.display = 'none';
@@ -23876,8 +23876,8 @@ function buildListingPayload() {
       agentPhone:   (document.getElementById('f-listedBy').value === 'Agent' && gv('f-agentPhone')) || null,
       agentArea:    (document.getElementById('f-listedBy').value === 'Agent' && gv('f-agentArea')) || null,
       // Broker listings only: who manages the property + a short description (null for every other listing).
-      managedBy:     (document.getElementById('f-listedBy').value === 'Broker' && gv('f-managedBy')) || null,
-      managedByDesc: (document.getElementById('f-listedBy').value === 'Broker' && gv('f-managedByDesc')) || null,
+      managedBy:     ((isAgentUser() || ['Broker','Builder'].includes(document.getElementById('f-listedBy').value)) && gv('f-managedBy')) || null,
+      managedByDesc: ((isAgentUser() || ['Broker','Builder'].includes(document.getElementById('f-listedBy').value)) && gv('f-managedByDesc')) || null,
     },
     price: isLease ? {
       rent:         parseFloat(gv('f-leaseAmount')) || 0,
