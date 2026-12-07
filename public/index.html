@@ -8340,6 +8340,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       <div class="form-group" id="f-brokerageWrap">
         <label class="form-label">Brokerage Fee</label>
         <select class="form-select" id="f-brokerage" onchange="onBrokerageChange()">
+          <option value="0">0</option>
           <option value="1/2 Month">1/2 Month</option>
           <option value="1 Month">1 Month</option>
           <option value="Fixed amount">Fixed amount</option>
@@ -8348,6 +8349,16 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
       <div class="form-group" id="f-brokerageAmountWrap" style="display:none">
         <label class="form-label">Brokerage Amount</label>
         <input class="form-input" type="number" id="f-brokerageAmount" min="0">
+      </div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr">
+      <div class="form-group">
+        <label class="form-label">Managed By</label>
+        <input class="form-input" type="text" id="f-managedBy" maxlength="100" autocapitalize="words" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Managed By Description</label>
+        <input class="form-input" type="text" id="f-managedByDesc" maxlength="500" autocomplete="off">
       </div>
     </div>
     </div>
@@ -16154,6 +16165,12 @@ function buildDetailTable(p) {
     ]);
   }
 
+  // Broker listings: who manages the property (owner.managedBy / managedByDesc are public fields).
+  section('👤 Managed By', 'sec-listing-info', [
+    kv('Managed by', (p.owner || {}).managedBy),
+    kv('Description', (p.owner || {}).managedByDesc, true),
+  ]);
+
   section('🏢 Property Details', 'sec-property-details', [
     !isPG && !isShortStay ? kv('Property type', property.type) : null,
     !isPG && !isShortStay ? kv('BHK', property.bhk) : null,
@@ -16417,10 +16434,12 @@ function buildAgentFormTable(p) {
     ].filter(Boolean));
   }
 
-  if (basic.listedBy === 'Broker' || basic.listedBy === 'Agent' || price.brokerage) {
+  if (basic.listedBy === 'Broker' || basic.listedBy === 'Agent' || price.brokerage || owner.managedBy) {
     section('🤝 Brokerage', [
       kv('Brokerage fee', price.brokerage),
       price.brokerage === 'Fixed amount' ? kv('Brokerage amount', money(price.brokerageAmount)) : null,
+      kv('Managed by', owner.managedBy),
+      kv('Managed by description', owner.managedByDesc, true),
     ].filter(Boolean));
   }
 
@@ -17961,6 +17980,8 @@ function applyImportedProperty(p) {
     if (_bs && _bv && ![..._bs.options].some(o => o.value === _bv)) _bs.add(new Option(_bv, _bv)); // keep any other older saved value (e.g. 75% of rent) editable
     sv('f-brokerage', _bv); }
   sv('f-brokerageAmount', price.brokerageAmount);
+  sv('f-managedBy', owner.managedBy || '');
+  sv('f-managedByDesc', owner.managedByDesc || '');
   updateBrokerageFields();
 
   // Property details
@@ -23434,6 +23455,7 @@ const OPTIONAL_FIELD_IDS = new Set([
   'f-videoUrl', 'f-driveLink', 'f-videoFileInput', 'f-videoCameraInput', 'f-age', 'f-area',
   'f-facing', 'f-ownerName', 'f-ownerPhone', 'f-ownerAltPhone', 'f-ownerCaretakerPhone', 'f-ownerEmail', 'f-areaType', 'f-maxPersons', 'f-kitchenType',   // optional (Owner Number is optional too)
   'f-maintenance', 'f-leaseMaintenance',
+  'f-managedBy', 'f-managedByDesc',   // Broker "Managed By" + description: optional
   'f-sellPossessionDate', 'f-sellReraId', 'f-pricePerSqft',
   // Sell-only trust/detail fields kept optional — same reasoning as
   // reraId above: many legit resale listings won't have a tidy answer
@@ -23852,6 +23874,9 @@ function buildListingPayload() {
       sameAsBuilding: gv('f-sameAsBuildingAddress') || 'No',
       agentPhone:   (document.getElementById('f-listedBy').value === 'Agent' && gv('f-agentPhone')) || null,
       agentArea:    (document.getElementById('f-listedBy').value === 'Agent' && gv('f-agentArea')) || null,
+      // Broker listings only: who manages the property + a short description (null for every other listing).
+      managedBy:     (document.getElementById('f-listedBy').value === 'Broker' && gv('f-managedBy')) || null,
+      managedByDesc: (document.getElementById('f-listedBy').value === 'Broker' && gv('f-managedByDesc')) || null,
     },
     price: isLease ? {
       rent:         parseFloat(gv('f-leaseAmount')) || 0,

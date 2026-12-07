@@ -5711,6 +5711,7 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
       <div class="form-group" id="f-brokerageWrap">
         <label class="form-label">Brokerage Fee</label>
         <select class="form-select" id="f-brokerage" onchange="onBrokerageChange()">
+          <option value="0">0</option>
           <option value="1/2 Month">1/2 Month</option>
           <option value="1 Month">1 Month</option>
           <option value="Fixed amount">Fixed amount</option>
@@ -5719,6 +5720,16 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
       <div class="form-group" id="f-brokerageAmountWrap" style="display:none">
         <label class="form-label">Brokerage Amount</label>
         <input class="form-input" type="number" id="f-brokerageAmount" min="0">
+      </div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr 1fr">
+      <div class="form-group">
+        <label class="form-label">Managed By</label>
+        <input class="form-input" type="text" id="f-managedBy" maxlength="100" autocapitalize="words" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Managed By Description</label>
+        <input class="form-input" type="text" id="f-managedByDesc" maxlength="500" autocomplete="off">
       </div>
     </div>
     </div>
@@ -16014,6 +16025,8 @@ function buildPropertyDataText(row, full){   // full=true → also include ID, a
   add('Price negotiable', price.negotiable);
   add('Brokerage', price.brokerage);
   add('Brokerage amount', price.brokerageAmount);
+  add('Managed by', own.managedBy);
+  add('Managed by description', own.managedByDesc);
 
   if (!isPG){
     add('Property type', prop.type);
@@ -19057,6 +19070,8 @@ function applyImportedProperty(p) {
     if (_bs && _bv && ![..._bs.options].some(o => o.value === _bv)) _bs.add(new Option(_bv, _bv)); // keep any other older saved value (e.g. 75% of rent) editable
     sv('f-brokerage', _bv); }
   sv('f-brokerageAmount', price.brokerageAmount);
+  sv('f-managedBy', owner.managedBy || '');
+  sv('f-managedByDesc', owner.managedByDesc || '');
   updateBrokerageFields();
 
   if (!isPG && !isShortStay) {
@@ -20399,6 +20414,7 @@ const OPTIONAL_FIELD_IDS = new Set([
   'f-facing', 'f-ownerName', 'f-ownerPhone', 'f-ownerCaretakerPhone', 'f-ownerEmail', 'f-videoUrl', 'f-driveLink', 'f-age', 'f-area',
   'f-areaType', 'f-maxPersons', 'f-kitchenType',   // optional
   'f-maintenance', 'f-leaseMaintenance',
+  'f-managedBy', 'f-managedByDesc',   // Broker "Managed By" + description: optional
   'f-sellPossessionDate', 'f-sellReraId', 'f-pricePerSqft',
   // Sell-only trust/detail fields kept optional — many legit resale
   // listings won't have a tidy answer for these. Khata type and loan
@@ -21138,6 +21154,9 @@ async function adminSubmitListing() {
       sameAsBuilding: gv('f-sameAsBuildingAddress') || 'Yes',
       agentPhone:   gv('f-agentPhone') || null,
       agentArea:    gv('f-agentArea') || null,
+      // Broker listings only: who manages the property + a short description (null for every other listing).
+      managedBy:     (document.getElementById('f-listedBy').value === 'Broker' && gv('f-managedBy')) || null,
+      managedByDesc: (document.getElementById('f-listedBy').value === 'Broker' && gv('f-managedByDesc')) || null,
     },
     price: isLease ? {
       rent:         parseFloat(gv('f-leaseAmount')) || 0,

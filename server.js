@@ -90,7 +90,11 @@ app.use(cors({
 app.use(express.json({
   limit: '10mb', // 10mb to allow base64 images
 }));
-app.use(express.static('public', { maxAge: '7d', etag: true }));
+app.use(express.static('public', {
+  maxAge: '7d', etag: true,
+  // HTML pages must always be revalidated, otherwise browsers keep showing an old index.html / admin.html for up to 7 days after a deploy.
+  setHeaders: (res, filePath) => { if (/\.html?$/i.test(filePath)) res.setHeader('Cache-Control', 'no-cache'); },
+}));
 
 // Admin-notification creator (raises the bell icon in admin.html for events
 // like a new signup or a new listing). Real implementation lives in admin.js
@@ -1027,6 +1031,8 @@ const OwnerSchema = new mongoose.Schema({
   sameAsBuilding: { type: String, default: null }, // 'Yes' | 'No' — owner staying in the same building as the listing (no address captured)
   agentPhone:   { type: String, default: '' },
   agentArea:    { type: String, default: '' },
+  managedBy:     { type: String, default: null, trim: true, maxlength: 100 },  // Broker listings only: who manages the property (public)
+  managedByDesc: { type: String, default: null, trim: true, maxlength: 500 },  // Broker listings only: short description of the above (public)
 }, { _id: false });
 
 const PriceSchema = new mongoose.Schema({
@@ -1569,6 +1575,8 @@ const MAX_LENGTHS = {
   'owner.address':      300,
   'owner.contactTime':  100,
   'owner.caretakerPhone': 15,
+  'owner.managedBy':      100,
+  'owner.managedByDesc':  500,
   // sale.reraId had a client-side maxlength (50) but no server-side check —
   // closing that gap while adding one for the new free-text projectName.
   'sale.reraId':        50,
