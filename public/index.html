@@ -8351,7 +8351,7 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
         <input class="form-input" type="number" id="f-brokerageAmount" min="0">
       </div>
     </div>
-    <div class="form-row" style="grid-template-columns:1fr 1fr">
+    <div class="form-row" id="f-managedByRow" style="grid-template-columns:1fr 1fr;display:none"><!-- agent accounts only -->
       <div class="form-group">
         <label class="form-label">Managed By</label>
         <input class="form-input" type="text" id="f-managedBy" maxlength="100" autocapitalize="words" autocomplete="off" oninput="capitalizeWordsInput(this)">
@@ -16166,7 +16166,7 @@ function buildDetailTable(p) {
   }
 
   // Broker listings: who manages the property (owner.managedBy / managedByDesc are public fields).
-  section('👤 Managed By', 'sec-listing-info', [
+  if (isAgentViewer()) section('👤 Managed By', 'sec-listing-info', [ // agent accounts only
     kv('Managed by', (p.owner || {}).managedBy),
     kv('Description', (p.owner || {}).managedByDesc, true),
   ]);
@@ -23264,6 +23264,7 @@ function updateBrokerageFields() {
   const lb = document.getElementById('f-listedBy');
   const blk = document.getElementById('f-brokerageBlock');
   if (blk) blk.style.display = (lb && lb.value === 'Broker') ? '' : 'none'; // brokerage fee block only for Broker listings
+  { const _mr = document.getElementById('f-managedByRow'); if (_mr) _mr.style.display = isAgentUser() ? '' : 'none'; } // Managed By + description: agent accounts only
   const agentBlk = document.getElementById('agentDetailsSection');
   // Agent Details (phone + name) stay hidden: they are auto-filled from the logged-in agent's account and still saved with the listing.
   if (agentBlk) agentBlk.style.display = 'none';
