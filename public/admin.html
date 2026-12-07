@@ -5707,7 +5707,7 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
     <!-- ===== 4b. BROKERAGE (only when Listed by = Broker) ===== -->
     <div id="f-brokerageBlock" style="display:none">
     <div class="lm-section">🤝 Brokerage</div>
-    <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="form-row" style="grid-template-columns:1fr 1fr">
       <div class="form-group" id="f-brokerageWrap">
         <label class="form-label">Brokerage Fee</label>
         <select class="form-select" id="f-brokerage" onchange="onBrokerageChange()">
@@ -5725,11 +5725,11 @@ tr.nf-flash td{animation:nfFlash 3s ease-out}
     <div class="form-row" style="grid-template-columns:1fr 1fr">
       <div class="form-group">
         <label class="form-label">Managed By</label>
-        <input class="form-input" type="text" id="f-managedBy" maxlength="100" autocapitalize="words" autocomplete="off">
+        <input class="form-input" type="text" id="f-managedBy" maxlength="100" autocapitalize="words" autocomplete="off" oninput="capitalizeWordsInput(this)">
       </div>
       <div class="form-group">
         <label class="form-label">Managed By Description</label>
-        <input class="form-input" type="text" id="f-managedByDesc" maxlength="500" autocomplete="off">
+        <input class="form-input" type="text" id="f-managedByDesc" maxlength="500" autocapitalize="words" autocomplete="off" oninput="capitalizeWordsInput(this)">
       </div>
     </div>
     </div>
