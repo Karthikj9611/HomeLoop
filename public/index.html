@@ -16434,13 +16434,6 @@ function buildAgentFormTable(p) {
     owner.address ? kv('Owner address (legacy)', owner.address, true) : null,
   ].filter(Boolean));
 
-  if (basic.listedBy === 'Agent' || owner.agentPhone || owner.agentArea) {
-    section('🧑‍💼 Agent Details', [
-      kvPhone('Agent Phone', owner.agentPhone),
-      kv('Agent Name', owner.agentArea),
-    ]);
-  }
-
   const lat = location.lat, lng = location.lng;
   const hasLL = lat != null && lng != null && lat !== '' && lng !== '' && !isNaN(parseFloat(lat)) && !isNaN(parseFloat(lng));
   const dirTo = (dest) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest) + '&travelmode=driving';
@@ -16590,8 +16583,14 @@ function buildAgentFormTable(p) {
       ? '<a href="' + esc(vidUrl) + '" target="_blank" rel="noopener" style="word-break:break-all;text-decoration:underline">' + esc(vidUrl) + '</a>'
       : (vidUrl ? esc(vidUrl) : '')), true),
   ]);
-  // Own section, always last (this builder is agent-only).
+  // Own section after Media; Agent Details follows (this builder is agent-only).
   if (!HIDE_DESCRIPTION_IN_VIEW) section('📝 Description', [kv('Description', media.desc, true)]);
+  if (basic.listedBy === 'Agent' || owner.agentPhone || owner.agentArea) {
+    section('🧑‍💼 Agent Details', [
+      kvPhone('Agent Phone', owner.agentPhone),
+      kv('Agent Name', owner.agentArea),
+    ]);
+  }
 
   return '<div class="detail-table-card"><table class="detail-table"><tbody>' + rows.join('') + '</tbody></table></div>';
 }
