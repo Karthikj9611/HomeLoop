@@ -6563,6 +6563,22 @@ h1,h2,h3,.logo-word,.section-title{font-family:var(--hl-display);letter-spacing:
 
 
   
+  <!-- Booked ID: agents only, filters the Booked strip -->
+  <div class="fd-btn fd-rent" id="fdb-bookedId" style="display:none" onclick="openBookedIdFd(this)">
+    <span class="fd-icon">🔐</span>
+    <span class="fd-label">Booked ID</span> <span class="fd-badge" id="fdbc-bookedId" style="display:none"></span>
+    <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    <div class="fd-pop" id="fdp-bookedId" onclick="event.stopPropagation()">
+      <div class="fd-pop-label">Booked Property ID</div>
+      <input class="fd-search" type="text" placeholder="Search ID…" oninput="searchBookedIds(this.value)"/>
+      <div class="fd-opts" id="fdo-bookedId" style="display:block;max-height:240px;overflow:auto"></div>
+      <div class="fd-pop-footer">
+        <button class="fd-clear-btn" onclick="clearBookedIds()">Clear</button>
+        <button class="fd-apply-btn" onclick="closeAllFd()">Apply</button>
+      </div>
+    </div>
+  </div>
+
   <div class="fd-btn fd-rent fd-lease fd-pg fd-shortstay fd-sell" id="fdb-locality" onclick="toggleFd('locality',this)">
     <span class="fd-icon">🏘️</span>
     <span class="fd-label">Locality</span> <span class="fd-badge" id="fdbc-locality" style="display:none"></span>
@@ -11701,6 +11717,29 @@ function renderCards() {
 // All booked listings, of every type, are shown only under the Rent tab (other tabs have none).
 // Respects search/filter state (same getFiltered pipeline as available
 // listings), and only one bucket is ever populated at a time, matching whichever tab is active.
+/* Booked ID filter (agents only). Kept out of getFilterState(), because any
+   normal filter hides the Booked strip. */
+const BOOKED_ID_SEL = new Set();
+function openBookedIdFd(btn) {
+  const box = document.getElementById('fdo-bookedId');
+  const ids = [...new Set(BOOKED_PROPERTIES.map(p => p.propertyId).filter(Boolean))].sort();
+  box.innerHTML = ids.map(id => '<label style="display:flex;gap:8px;padding:7px 2px;cursor:pointer"><input type="checkbox" value="' + esc(id) + '"' + (BOOKED_ID_SEL.has(id) ? ' checked' : '') + ' onchange="pickBookedId(this)">' + esc(id) + '</label>').join('') || 'No booked properties';
+  document.querySelector('#fdp-bookedId .fd-search').value = '';
+  toggleFd('bookedId', btn);
+}
+function searchBookedIds(q) {
+  document.querySelectorAll('#fdo-bookedId label').forEach(l => { l.style.display = l.textContent.toLowerCase().includes(q.trim().toLowerCase()) ? 'flex' : 'none'; });
+}
+function pickBookedId(cb) {
+  if (cb.checked) BOOKED_ID_SEL.add(cb.value); else BOOKED_ID_SEL.delete(cb.value);
+  renderBookedSections();
+}
+function clearBookedIds() {
+  BOOKED_ID_SEL.clear();
+  document.querySelectorAll('#fdo-bookedId input').forEach(i => { i.checked = false; });
+  renderBookedSections();
+}
+
 function renderBookedSections(fsIn) {
   const groups = { promoted: [], rent: [], lease: [], pg: [], sell: [] };
   // Booked listings go through the same search + filter pipeline as available
@@ -11712,7 +11751,15 @@ function renderBookedSections(fsIn) {
     const v = _fsB[k];
     return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined;
   });
-  const booked = (_filterActive || searchQuery) ? [] : (currentTab === 'Rent' ? getFiltered(BOOKED_PROPERTIES, _fsB, 'All') : []); // search also hides Booked; 'All' = every type
+  let booked = (_filterActive || searchQuery) ? [] : (currentTab === 'Rent' ? getFiltered(BOOKED_PROPERTIES, _fsB, 'All') : []); // search also hides Booked; 'All' = every type
+  const _agent = isAgentViewer();
+  if (!_agent) BOOKED_ID_SEL.clear();
+  document.getElementById('fdb-bookedId').style.display = (_agent && currentTab === 'Rent') ? '' : 'none';
+  const _bidBadge = document.getElementById('fdbc-bookedId');
+  _bidBadge.textContent = BOOKED_ID_SEL.size;
+  _bidBadge.style.display = BOOKED_ID_SEL.size ? '' : 'none';
+  // Picked IDs win over other filters and search.
+  if (currentTab === 'Rent' && BOOKED_ID_SEL.size) booked = BOOKED_PROPERTIES.filter(p => BOOKED_ID_SEL.has(p.propertyId));
   // Booked section order: most recently booked first (today → past), whatever the grid sort is.
   const _bt = (p) => { const t = new Date(p.bookedAt || p.createdAt).getTime(); return isNaN(t) ? 0 : t; };
   booked.sort((a, b) => _bt(b) - _bt(a));
@@ -26831,6 +26878,14 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
 #addModal .view-hdr-act[data-yn="good"]{background:#d9f5e3 !important;border-color:#168a4a !important;color:#168a4a !important}
 #addModal .view-hdr-act[data-yn="bad"]{background:#ffe4cc !important;border-color:#ea7a1a !important;color:#b45309 !important}
 #addModal .view-hdr-act[data-yn] svg{stroke:currentColor !important}
+</style>
+<style>
+/* Property ID and Booked ID dropdowns: same width, same option boxes */
+#fdp-propertyIdFilter,#fdp-bookedId{width:260px;max-width:calc(100vw - 16px)}
+#fdo-bookedId{display:flex !important;gap:6px}
+#fdo-bookedId label{flex:0 0 auto;align-items:center;gap:10px !important;padding:7px 12px !important;background:#fff;border:1px solid #f3dcd2;border-radius:10px;font-size:13px;color:#6b4f47}
+#fdo-bookedId label:has(input:checked){background:#fff0ea;color:#e8365d;border-color:#f0506e;font-weight:600}
+#fdo-bookedId input{accent-color:#f0506e;width:15px;height:15px;margin:0}
 </style>
 </body>
 </html>
