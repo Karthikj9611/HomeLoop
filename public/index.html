@@ -26721,5 +26721,49 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
 })();
 </script>
 <style>#filterDdBar .fd-btn.fd-first{order:-1}</style>
+<script>
+/* Property view: an icon beside every label (reuses the form's icon set; label text is untouched). */
+(function () {
+  const RULES = [
+    ['property id','🔖'], ['property type','🏢'], ['tenant','👤'], ['deposit','🏦'], ['age of','🏗️'], ['lift','🛗'],
+    ['^status|listing type|negotiable','🏷️'], ['^listed by|^managed by$','💼'], ['description','📝'],
+    ['flat number|pincode|property id|rera id','🔢'], ['phone|number$','📞'], ['property name','🏠'], ['project','🏢'], ['flooring','🔲'], ['water','💧'], ['previous owners|persons|occupancy$|tenant|gender|visitor','👥'],
+    ['name$|agent','👤'], ['email','✉️'], ['time|24 hours','🕒'], ['lives here|property name','🏠'],
+    ['latitude','🎯'], ['link','🔗'], ['address','📍'], ['area.*locality','🏘️'], ['sqft|built-up|carpet|plot|area type|^size','📐'],
+    ['^area','🏘️'], ['^city|property type|project','🏢'], ['bhk|room type','🛏️'], ['bike','🛵'], ['car parking','🚗'], ['floor','🏬'],
+    ['bathroom','🚿'], ['toilet','🚽'], ['furnishing','🛋️'], ['kitchen|meals|food','🍽️'], ['facing$','🧭'], ['road','🛣️'],
+    ['age of|available from|possession|^posted','📅'], ['rent increase|escalation','📈'], ['brokerage','🤝'],
+    ['rent|deposit|amount|price|tax|loan|charge$|^emi','💰'], ['maintenance','🛠️'], ['electricity|gas','⚡'], ['water','💧'],
+    ['notice','🔔'], ['contract|lease|khata|ownership','📄'], ['lock-in','🔒'], ['pets','🐾'], ['non-veg','🍗'], ['couples','❤️'],
+    ['verified|certificate|rera|cancellation','🛡️'], ['promoted','⭐'], ['booked','🔑'], ['balcon','🌇'], ['boundary','🚧'],
+    ['corner','📌'], ['open sides','🔲'], ['overlooking','👀'], ['video','🎥'], ['image','🖼️'], ['amenities','✨']
+  ].map(r => [new RegExp(r[0]), r[1]]);
+  const root = document.getElementById('addModal');
+  if (!root) return;
+  function apply() {
+    root.querySelectorAll('.detail-row-label:not([data-iconed])').forEach(td => {
+      td.setAttribute('data-iconed', '');
+      const text = td.textContent.trim();
+      if (!text) return;
+      const hit = RULES.find(r => r[0].test(text.toLowerCase()));
+      const wrap = document.createElement('span'), ico = document.createElement('i'), label = document.createElement('span');
+      wrap.className = 'vl'; ico.className = 'vl-ico'; ico.setAttribute('aria-hidden', 'true');
+      ico.setAttribute('data-e', hit ? hit[1] : '✨');
+      label.textContent = text;
+      wrap.append(ico, label);
+      td.textContent = '';
+      td.appendChild(wrap);
+    });
+  }
+  new MutationObserver(apply).observe(root, { childList: true, subtree: true });
+  apply();
+})();
+</script>
+<style>
+.detail-row-label .vl{display:flex;align-items:center;gap:8px}
+.vl-ico{flex:0 0 24px;font-style:normal;font-size:19px;line-height:1;text-align:center}
+.vl-ico::before{content:attr(data-e)}
+@media (max-width:640px){.detail-row-label .vl{gap:5px}.vl-ico{flex-basis:18px;font-size:14px}}
+</style>
 </body>
 </html>
