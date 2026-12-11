@@ -16276,8 +16276,8 @@ function buildDetailTable(p) {
 
   const selected = Array.isArray(amenities.selected) ? amenities.selected : [];
   section('✨ Amenities', 'sec-media-amenities', [
-    kv('Amenities', selected.join(', '), true),
-    kv('Additional amenities', amenities.extra, true),
+    // one row: ticked amenities first, additional ones at the end
+    kv('Amenities', selected.concat(String(amenities.extra || '').split(',').map(x => x.trim()).filter(Boolean)).join(', '), true),
   ]);
 
   // Description in the property view is for agents only (non-agents / guests never see it).
@@ -16360,7 +16360,6 @@ function buildAgentFormTable(p) {
   section('📋 Basic Information', [
     kv('Listing type', typeLabel),
     kv('Listed by', basic.listedBy),
-    kv('Property ID', p.propertyId),
     kv('Verified', p.verified ? 'Yes' : 'No'),
     kv('Booked', p.booked ? 'Yes' : 'No'),
     kv('Promoted', p.promoted ? 'Yes' + (p.promotedPriority > 0 ? ' (priority ' + p.promotedPriority + ')' : '') : 'No'),
@@ -16511,8 +16510,8 @@ function buildAgentFormTable(p) {
 
   const selected = Array.isArray(amenities.selected) ? amenities.selected : [];
   section('✨ Amenities', [
-    kv('Amenities', selected.join(', '), true),
-    kv('Additional amenities', amenities.extra, true),
+    // one row: ticked amenities first, additional ones at the end
+    kv('Amenities', selected.concat(String(amenities.extra || '').split(',').map(x => x.trim()).filter(Boolean)).join(', '), true),
   ]);
 
   // Own uploads are stored as relative paths (/uploads/<id>, /videos/<id>.mp4); pasted links are http(s) URLs. Count both.
@@ -17761,7 +17760,7 @@ function selectFabType(type) {
 // editing an existing listing (openEditListingFull) leaves these editable
 // since a listing's saved contact can differ from the editor's own account.
 // "Available from" dates: default to today (change it if needed) and don't
-// allow past dates in the picker. New listings (isNew) get today filled in
+// allow past dates in the picker (except for agents). New listings (isNew) get today filled in
 // when empty or already in the past; when editing an existing listing only
 // the minimum is applied, so a saved date is never silently overwritten.
 function applyAvailableFromDates(isNew, forceToday) {
@@ -17770,7 +17769,8 @@ function applyAvailableFromDates(isNew, forceToday) {
   ['f-avail', 'f-leaseAvailableFrom', 'f-pgAvailableFrom'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.min = today;
+    // Agents may pick past dates; everyone else starts from today.
+    if (isAgentUser()) el.removeAttribute('min'); else el.min = today;
     if (isNew && (forceToday || !el.value || el.value < today)) el.value = today;
   });
 }
@@ -26740,7 +26740,17 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
   ].map(r => [new RegExp(r[0]), r[1]]);
   const root = document.getElementById('addModal');
   if (!root) return;
+  // Yes/No boxes: green or red. Booked is the other way round (No = free = green).
+  function colorYesNo() {
+    root.querySelectorAll('.detail-row-label').forEach(td => {
+      const val = td.nextElementSibling, name = td.textContent.trim();
+      if (!val || !['Booked', 'Verified', 'Promoted'].includes(name)) return;
+      const yes = /^yes/i.test(val.textContent.trim());
+      td.parentElement.setAttribute('data-yn', yes === (name !== 'Booked') ? 'good' : 'bad');
+    });
+  }
   function apply() {
+    colorYesNo();
     root.querySelectorAll('.detail-row-label:not([data-iconed])').forEach(td => {
       td.setAttribute('data-iconed', '');
       const text = td.textContent.trim();
@@ -26763,6 +26773,10 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
 .detail-row-label .vl{display:flex;align-items:center;gap:8px}
 .vl-ico{flex:0 0 24px;font-style:normal;font-size:19px;line-height:1;text-align:center}
 .vl-ico::before{content:attr(data-e)}
+#addModal tr[data-yn="good"],#addModal tr[data-yn="good"] > td{background:#d9f5e3 !important}
+#addModal tr[data-yn="good"] > td + td,#addModal tr[data-yn="good"] > td + td *{color:#168a4a !important}
+#addModal tr[data-yn="bad"],#addModal tr[data-yn="bad"] > td{background:#fff3bf !important}
+#addModal tr[data-yn="bad"] > td + td,#addModal tr[data-yn="bad"] > td + td *{color:#8a6100 !important}
 @media (max-width:640px){.detail-row-label .vl{gap:5px}.vl-ico{flex-basis:18px;font-size:14px}}
 </style>
 </body>
