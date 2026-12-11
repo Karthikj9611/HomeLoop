@@ -16111,6 +16111,12 @@ function openDetailReal(id) {
    agent info) and the full address/lat-lng/maps link are intentionally
    left out here, same as before — contacting the owner goes through the
    Call/WhatsApp/Schedule buttons instead of showing raw contact info. */
+// Formatted date if it is today or later, else '' so the row is skipped.
+function upcomingDate(v) {
+  const d = availableDateOnly(v);
+  return d && d >= new Date(new Date().setHours(0, 0, 0, 0)) ? formatDateDisplay(v) : '';
+}
+
 function buildDetailTable(p) {
   // Agent accounts (HomeLoop employees) get the complete form incl. hidden fields.
   if (isAgentViewer()) return buildAgentFormTable(p);
@@ -16142,9 +16148,13 @@ function buildDetailTable(p) {
   }
 
   section('📋 Basic Information', 'sec-listing-info', [
-    kv('Status', status),
-    // 'Available from' — shown only for pre-available listings.
-    (sectionKeyFor(p) === 'rent' && isUpcomingRent(p)) ? kv('Available from', formatDateDisplay(isPG ? pg.available : property.available)) : null,
+    kv('Listing type', isPG ? 'PG' : isLease ? 'Lease' : isShortStay ? 'Short Stay' : isSell ? 'Sell' : 'Rent'),
+    kv('Listed by', basic.listedBy),
+    kv('Verified', p.verified ? 'Yes' : 'No'),
+    kv('Booked', p.booked ? 'Yes' : 'No'),
+    kv('Promoted', p.promoted ? 'Yes' : 'No'),
+    // 'Available from' — today or later only.
+    sectionKeyFor(p) === 'rent' ? kv('Available from', upcomingDate(isPG ? pg.available : property.available)) : null,
   ]);
 
   section('📍 Location', 'sec-listing-info', [
@@ -16421,7 +16431,7 @@ function buildAgentFormTable(p) {
       !isShortStay ? kv('Toilet type', property.toiletType) : null,
       !isShortStay ? kv('Kitchen type', property.kitchenType) : null,
       !isShortStay ? kv('Furnishing', property.furnish) : null,
-      !isShortStay ? kv('Available from', formatDateDisplay(property.available)) : null,
+      !isShortStay ? kv('Available from', upcomingDate(property.available)) : null,
     ].filter(Boolean));
   }
 
@@ -16471,7 +16481,7 @@ function buildAgentFormTable(p) {
       kv('Room furnishing', pg.furnish),
     ]);
     section('📅 Availability & Terms', [
-      kv('Available from', formatDateDisplay(pg.available)), kv('Notice period', pg.notice),
+      kv('Available from', upcomingDate(pg.available)), kv('Notice period', pg.notice),
     ]);
     section('🍽 Meals & Policies', [
       kv('Meals', pg.meals), kv('Food type', pg.food), kv('Visitor policy', pg.visitors), kv('Gate closing time', pg.gateTime),
@@ -26778,6 +26788,23 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
 #addModal tr[data-yn="bad"],#addModal tr[data-yn="bad"] > td{background:#fff3bf !important}
 #addModal tr[data-yn="bad"] > td + td,#addModal tr[data-yn="bad"] > td + td *{color:#8a6100 !important}
 @media (max-width:640px){.detail-row-label .vl{gap:5px}.vl-ico{flex-basis:18px;font-size:14px}}
+</style>
+<style>
+/* Property view: clean spec grid (icon tile, label over value) */
+#detailTableWrap .detail-table tr:not(.detail-section-row){position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;min-height:68px;padding:12px 16px 12px 66px;border-color:#eef0f3}
+#detailTableWrap .detail-table tr:not(.detail-section-row) > td{display:block;width:auto;padding:0;border:0}
+#detailTableWrap .detail-table .detail-row-label{font-size:12px;font-weight:500;line-height:1.3;text-transform:none;letter-spacing:0;white-space:normal;color:var(--text-3)}
+#detailTableWrap .detail-table .detail-row-value{font-size:15px;font-weight:700;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
+#detailTableWrap .detail-row-label .vl{display:block}
+#detailTableWrap .vl-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#f4f5f7;font-size:18px}
+#detailTableWrap .detail-table tr.detail-row-green .vl-ico{background:#fff}
+#detailTableWrap .detail-table tr.detail-section-row td{padding:12px 16px;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0}
+@media (max-width:640px){
+  #detailTableWrap .detail-table tr:not(.detail-section-row){padding:10px 8px 10px 46px;min-height:60px}
+  #detailTableWrap .vl-ico{left:9px;width:29px;height:29px;border-radius:8px;font-size:14px}
+  #detailTableWrap .detail-table .detail-row-label{font-size:11px}
+  #detailTableWrap .detail-table .detail-row-value{font-size:13.5px}
+}
 </style>
 </body>
 </html>
