@@ -16533,7 +16533,7 @@ function buildAgentFormTable(p) {
     return '<div style="font-weight:700;margin-bottom:' + (n ? '8px' : '0') + ';color:' + (n ? 'inherit' : '#e8365d') + '">' +
            n + ' ' + word + (n === 1 ? '' : 's') + '</div>';
   };
-  section('📸 Media & Description', [
+  section('📸 Media', [
     kvHtml('Images', cntBadge(imgs.length, 'image') + (imgs.length
       ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + imgs.map(u =>
           '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) +
@@ -16542,8 +16542,9 @@ function buildAgentFormTable(p) {
     kvHtml('Video tour', cntBadge(vidCount, 'video') + (vidCount
       ? '<a href="' + esc(vidUrl) + '" target="_blank" rel="noopener" style="word-break:break-all;text-decoration:underline">' + esc(vidUrl) + '</a>'
       : (vidUrl ? esc(vidUrl) : '')), true),
-    kv('Description', media.desc, true),
   ]);
+  // Own section, always last (this builder is agent-only).
+  if (!HIDE_DESCRIPTION_IN_VIEW) section('📝 Description', [kv('Description', media.desc, true)]);
 
   return '<div class="detail-table-card"><table class="detail-table"><tbody>' + rows.join('') + '</tbody></table></div>';
 }
@@ -19178,7 +19179,7 @@ function myListingCardHtml(p, _opt) {
           if (bookedD) parts.push(`<span class="pm-d pm-d-booked"><b>Booked:</b> ${bookedD}</span>`);
           return parts.length ? `<div class="pm-line pm-line3${_noPhones ? ' pm-line3-n' : ''}">${parts.join('')}</div>` : '';
         })()}
-        ${p.media?.desc ? `<div class="pm-desc">${esc(p.media.desc)}</div>` : ''}
+        ${(isAgentUser() && p.media?.desc) ? `<div class="pm-desc">${esc(p.media.desc)}</div>` : ''}
       </div>
       ${_noPhones ? '' : `      <div class="profile-mini-actions">
         ${_noPhones ? '' : agentOwnerNumbersInActions(p)}
@@ -21582,13 +21583,25 @@ const AM_LIST = [
   ['am-wifi',     'Wi-Fi',                  'f-wifiUnits'],
 ];
 
+// PG listings don't offer these. One already ticked stays visible so it can be unticked.
+const AM_NOT_PG = ['am-balcony','am-chimney','am-garden','am-gym','am-microwave','am-pipedgas','am-sofa'];
+function amApplyType() {
+  const isPG = document.getElementById('f-type').value === 'PG';
+  AM_LIST.forEach(([id]) => {
+    const cb = document.getElementById(id);
+    if (cb) cb.closest('.am-dd-item').style.display = (isPG && AM_NOT_PG.includes(id) && !cb.checked) ? 'none' : '';
+  });
+}
+
 function toggleAmDropdown(e) {
   e.stopPropagation();
+  amApplyType();
   document.getElementById('amDropdown').classList.toggle('open');
 }
 
 function amSelectAll() {
-  AM_LIST.forEach(([id]) => { const cb = document.getElementById(id); if (cb) cb.checked = true; });
+  amApplyType();
+  AM_LIST.forEach(([id]) => { const cb = document.getElementById(id); if (cb && cb.closest('.am-dd-item').style.display !== 'none') cb.checked = true; });
   renderAmSelected();
 }
 
@@ -26756,7 +26769,11 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
       const val = td.nextElementSibling, name = td.textContent.trim();
       if (!val || !['Booked', 'Verified', 'Promoted'].includes(name)) return;
       const yes = /^yes/i.test(val.textContent.trim());
-      td.parentElement.setAttribute('data-yn', yes === (name !== 'Booked') ? 'good' : 'bad');
+      const yn = yes === (name !== 'Booked') ? 'good' : 'bad';
+      td.parentElement.setAttribute('data-yn', yn);
+      // header button for the same field takes the same colour
+      const btn = document.getElementById({ Verified: 'viewVerifyBtn', Booked: 'viewBookedBtn', Promoted: 'viewPromoteBtn' }[name]);
+      if (btn) btn.setAttribute('data-yn', yn);
     });
   }
   function apply() {
@@ -26785,8 +26802,8 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
 .vl-ico::before{content:attr(data-e)}
 #addModal tr[data-yn="good"],#addModal tr[data-yn="good"] > td{background:#d9f5e3 !important}
 #addModal tr[data-yn="good"] > td + td,#addModal tr[data-yn="good"] > td + td *{color:#168a4a !important}
-#addModal tr[data-yn="bad"],#addModal tr[data-yn="bad"] > td{background:#fff3bf !important}
-#addModal tr[data-yn="bad"] > td + td,#addModal tr[data-yn="bad"] > td + td *{color:#8a6100 !important}
+#addModal tr[data-yn="bad"],#addModal tr[data-yn="bad"] > td{background:#ffe4cc !important}
+#addModal tr[data-yn="bad"] > td + td,#addModal tr[data-yn="bad"] > td + td *{color:#b45309 !important}
 @media (max-width:640px){.detail-row-label .vl{gap:5px}.vl-ico{flex-basis:18px;font-size:14px}}
 </style>
 <style>
@@ -26805,6 +26822,15 @@ main.main.empty-with-booked:has(> .empty-state.show) > .empty-state.show{positio
   #detailTableWrap .detail-table .detail-row-label{font-size:11px}
   #detailTableWrap .detail-table .detail-row-value{font-size:13.5px}
 }
+</style>
+<style>
+/* Amenities: capitalise every word (display only; saved values unchanged) */
+#amDropdown .am-dd-item,#amDropdown .am-dd-action-btn,#amSelectedBox .am-tag{text-transform:capitalize}
+</style>
+<style>
+#addModal .view-hdr-act[data-yn="good"]{background:#d9f5e3 !important;border-color:#168a4a !important;color:#168a4a !important}
+#addModal .view-hdr-act[data-yn="bad"]{background:#ffe4cc !important;border-color:#ea7a1a !important;color:#b45309 !important}
+#addModal .view-hdr-act[data-yn] svg{stroke:currentColor !important}
 </style>
 </body>
 </html>
