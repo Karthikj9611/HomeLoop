@@ -2696,6 +2696,24 @@ body.pact-hide-booked #propertyTable .pact-booked{display:none!important}
 .add-modal:not(.view-mode) .lm-acc-hide{display:none!important}
 .add-modal.view-mode #listingFormSections .lm-section::after{display:none}
 .form-group.auto-hidden{display:none !important}
+/* Property view only: field order in Property Details (add/edit form unchanged) */
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-tenant){order:1}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-age){order:2}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-propertyType){order:3}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-furnishing){order:5}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-bhk){order:6}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-baths){order:7}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-toiletType){order:8}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-bikepark){order:9}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-carpark){order:10}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-area){order:11}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-areaType){order:12}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-facing){order:13}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-floor){order:4}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-maxPersons){order:14}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-flatNo){order:15}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-kitchenType){order:16}
+.add-modal.view-mode #addPropDetailsSection .form-group:has(#f-avail){order:17}
 .f-video-preview{margin-top:10px;border-radius:12px;overflow:hidden;background:#000;max-width:520px}
 .f-video-preview video{display:block;width:100%;max-height:320px;background:#000}
 .f-video-preview iframe{display:block;width:100%;aspect-ratio:16/9;border:0}

@@ -16238,24 +16238,24 @@ function buildDetailTable(p) {
   ]);
 
   section('🏢 Property Details', 'sec-property-details', [
+    !isPG && !isShortStay && !isSell ? kv('Preferred tenants', property.tenant) : null,
+    !isPG && !isShortStay ? kv('Age of property', property.age) : null,
     !isPG && !isShortStay ? kv('Property type', property.type) : null,
+    kv('Floor', property.floor),
+    kv('Furnishing', property.furnish),
     !isPG && !isShortStay ? kv('BHK', property.bhk) : null,
+    kv('Bathrooms', property.bathrooms),
+    !isPG && !isShortStay ? kv('Toilet type', property.toiletType) : null,
+    kv('Bike parking', property.bike),
+    kv('Car parking', property.car),
     // For Sell, show which area figure this is (Carpet/Super Built-up/Built-up)
     // right in the label when the seller specified one — falls back to the
     // generic "Built-up area" label for Rent/Lease/PG or when unspecified.
     !isPG && !isShortStay ? kv((isSell && sale.areaType) ? sale.areaType : 'Built-up area', property.area) : null,
-    !isPG && !isShortStay ? kv('Age of property', property.age) : null,
-    !isPG && !isShortStay && !isSell ? kv('Preferred tenants', property.tenant) : null,
-    !isPG && !isShortStay && !isSell ? kv('Persons allowed', property.maxPersons) : null,
     !isPG && !isShortStay ? kv('Facing', property.facing) : null,
-    kv('Bike parking', property.bike),
-    kv('Car parking', property.car),
-    kv('Floor', property.floor),
+    !isPG && !isShortStay && !isSell ? kv('Persons allowed', property.maxPersons) : null,
     kv('Flat number', property.flatNo),
-    kv('Bathrooms', property.bathrooms),
-    !isPG && !isShortStay ? kv('Toilet type', property.toiletType) : null,
     !isPG && !isShortStay ? kv('Kitchen type', property.kitchenType) : null,
-    kv('Furnishing', property.furnish),
   ]);
 
   if (isSell) {
@@ -16456,21 +16456,21 @@ function buildAgentFormTable(p) {
     ]);
   } else {
     section('🏢 Property Details', [
-      !isShortStay ? kv('Property type', property.type) : null,
-      !isShortStay ? kv('BHK', property.bhk) : null,
-      !isShortStay ? kv((isSell && sale.areaType) ? sale.areaType : 'Built-up area', property.area) : null,
-      !isShortStay ? kv('Age of property', property.age) : null,
       !isShortStay && !isSell ? kv('Preferred tenants', property.tenant) : null,
-      !isShortStay && !isSell ? kv('Persons allowed', property.maxPersons) : null,
-      !isShortStay ? kv('Facing', property.facing) : null,
-      kv('Bike parking', property.bike),
-      kv('Car parking', property.car),
+      !isShortStay ? kv('Age of property', property.age) : null,
+      !isShortStay ? kv('Property type', property.type) : null,
       !isShortStay ? kv('Floor', property.floor) : null,
-      !isShortStay ? kv('Flat number', property.flatNo) : null,
+      !isShortStay ? kv('Furnishing', property.furnish) : null,
+      !isShortStay ? kv('BHK', property.bhk) : null,
       !isShortStay ? kv('Bathrooms', property.bathrooms) : null,
       !isShortStay ? kv('Toilet type', property.toiletType) : null,
+      kv('Bike parking', property.bike),
+      kv('Car parking', property.car),
+      !isShortStay ? kv((isSell && sale.areaType) ? sale.areaType : 'Built-up area', property.area) : null,
+      !isShortStay ? kv('Facing', property.facing) : null,
+      !isShortStay && !isSell ? kv('Persons allowed', property.maxPersons) : null,
+      !isShortStay ? kv('Flat number', property.flatNo) : null,
       !isShortStay ? kv('Kitchen type', property.kitchenType) : null,
-      !isShortStay ? kv('Furnishing', property.furnish) : null,
       !isShortStay ? kv('Available from', upcomingDate(property.available)) : null,
     ].filter(Boolean));
   }
